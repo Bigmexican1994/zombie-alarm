@@ -9,7 +9,7 @@
 1. `python zombie_alarm.py selftest` has to pass.
 2. `python tests/prove.py blind --n 1` plants every bug once and scores the answers. About 10 minutes. It has to say 16 of 16.
 3. `python tests/cases.py` tries the corner cases that once fooled it, in a few seconds. It has to end with ALL OK.
-4. `python tests/simulate.py` tries the naming rule on 63,000 made up PCs. About 25 minutes, or about 8 with `--n 1000`. It has to end with OK.
+4. `python tests/simulate.py` tries the naming rule on 66,000 made up PCs. About 25 minutes, or about 8 with `--n 1000`. It has to end with OK.
 5. If you fix a wrong answer, plant it: add the case to `tests/cases.py`, or to `tests/bugs.py` and `tests/prove.py`, so it can never come back unseen.
 6. The tool stays one file, with no dependencies, no admin rights and nothing that changes the PC. It opens no running program on purpose.
 7. It would rather say "I cannot tell" than guess.

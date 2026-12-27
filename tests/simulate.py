@@ -41,6 +41,7 @@ HOLDERS = {
     "one holds the programs, one their threads":  ([(1.0, FOREVER, 0), (1.0, FOREVER, 0)], [0, 1], "one each"),
     "one holds the programs AND their threads":   ([(1.0, FOREVER, 0)], [0], "both"),
     "a slow one that lets everything go":         ([(1.0, 8, 0)], [], "programs"),
+    "a slow one that grabs 1 in 10, lets all go": ([(0.1, 8, 0)], [], "programs"),
     "a holder that nobody can see":               ([], [], "programs"),
     "threads that Windows will not show":         ([(1.0, FOREVER, 0)], [], "hidden threads"),
     "the same, 6 in 10 are let go after 8 s":     ([(1.0, 8, 0.4)], [], "hidden threads"),
@@ -227,7 +228,7 @@ def one(rng, holders, guilty, what="programs"):
     if not named:
         return ("right" if not want else "no name"), blamed
     if named == want:
-        return "right", blamed
+        return ("right" if r["shared"] or len(want) == 1 else "a list"), blamed     # both are guilty, and it said that one of them is
     return ("a list" if not r["shared"] and len(named) > 1 and want and want <= named else "WRONG"), blamed
 
 

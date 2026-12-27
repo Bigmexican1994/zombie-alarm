@@ -343,12 +343,13 @@ def dead_pile():
     b = live()
     # 259 means "still running", but a program may also END with that number. A time of death settles it.
     dead = [d for d in dead if d["pid"] not in b and (d["died"] or d["code"] != STILL_ACTIVE)]
-    denied = [p for p in denied if p not in b]
+    dim = {d["pid"] for d in dead if d["handles"] is None or kept.get(d["pid"], (0, 0))[1] is None}         # Windows would not say how many claims there are
+    dead, denied = [d for d in dead if d["pid"] not in dim], [p for p in denied if p not in b] + sorted(dim)
     # A program that closed a few seconds ago is still being cleaned up. That is not a zombie yet.
     t = time.time()
     settled = [d for d in dead if not (d["died"] and t - d["died"] < 5)]
     for d in settled:
-        d["held_by"] = "program" if d["handles"] != 1 else ("thread" if kept.get(d["pid"], (0, 0))[1] != 0 else "loose")
+        d["held_by"] = "program" if d["handles"] != 1 else ("thread" if kept.get(d["pid"], (0, 0))[1] else "loose")
     return settled, denied, b, len(dead) - len(settled)
 
 
@@ -420,6 +421,7 @@ SETTLE = 15.0                       # seconds a holder gets to let go before it 
 AGAIN = 80                          # test programs for the check that a suspect does it again
 CALM = 20.0                         # seconds to wait before the second try, when the first one could not name anybody
 ENOUGH = 0.25                       # fewer than this share left? Then luck can fool the naming, so nobody is named
+HALF = 0.5                          # a slow one that lets go of everything is only named when it had at least this share
 TABLE = {"process": 0, "thread": 1, "both": 2}      # which of the three claims_by_owner() tables tells
 
 
@@ -746,7 +748,10 @@ def diagnose(keep=None, earlier=(), again=True):
                 return "Windows would not say what became of %d test programs" % refused, []
             if not still or time.time() - ended >= SETTLE:
                 break
-        res.update(started=len(kids), held=res["held"] + first, left=res["left"] + len(still))
+        now, refused = _held(kids)
+        if refused:
+            return "Windows would not say what became of %d test programs" % refused, []
+        res.update(started=len(kids), held=res["held"] + first, left=len(now))
         look(batch)
         return "", [] if blind else _again(*_own_aside(looks, TABLE[how])[-3:], TABLE[how], how, good, slow)
 
@@ -788,7 +793,7 @@ def diagnose(keep=None, earlier=(), again=True):
             if refused:
                 return unsure("Windows would not say what became of %d test programs" % refused)
             if not now:
-                return let_go_of("slow", [(0, p, names.get(p, "?")) for p in fits[0]] if len(fits) == 1 and len(fits[0]) == 1 and quiet(len(kids)) else [])
+                return let_go_of("slow", [(0, p, names.get(p, "?")) for p in fits[0]] if len(fits) == 1 and len(fits[0]) == 1 and quiet(len(kids)) and len(held) >= HALF * len(kids) else [])     # few? Then luck can fit, too
             if keep is not None or time.time() - t_last >= SETTLE * (1 if len(now) > 2 else 2):     # the newest ones get their time, too
                 break
             time.sleep(1.0)
@@ -835,6 +840,8 @@ def diagnose(keep=None, earlier=(), again=True):
                 why, good = once_more(good, slow)
                 if why:
                     return unsure(why)
+                if not res["left"]:
+                    return let_go_of("slow")
                 if few(res["left"]):
                     return res
             if len(good) > 1 and all(len(has) == 1 for has in good):
@@ -1017,6 +1024,7 @@ def cmd_who():
     res = diagnose()
     say_diagnosis(res)
     if res["kind"] in ("none", "slow"):
+        dead, denied = dead_pile()[:2]                  # that took a while, so count again
         return say_pile(dead, *piles(dead), off=len(denied))
     return 2 if res["kind"] == "unsure" else 1
 
@@ -1558,12 +1566,12 @@ def main():
     if args.command == "check":
         word, held, kids, why = leak_test(args.n, args.wait)
         slow = bool(held) and len(kids) == args.n >= MANY                       # so many, and not all of them gone. Slow ones get their time
-        say_test("they get %.0f s" % max(SETTLE, args.wait) if slow else word, held, kids, args.n, args.wait, "" if slow else why)
+        say_test("they get %.0f s" % max(SETTLE, args.wait) if slow else word, held, kids, args.n, args.wait, why if not slow or "would not say" in why else "")
         if slow:
             time.sleep(max(0.0, SETTLE - args.wait))
             held, refused = _held(kids)
             word = "unsure" if refused else "LEAKING" if held else "healthy"
-            print("          after %.0f s: %d of %d still held  ->  %s%s" % (max(SETTLE, args.wait), len(held), args.n, word, " (somebody was only slow to let go)" if word == "healthy" else ""))
+            print("          after %.0f s: %d of %d still held%s  ->  %s%s" % (max(SETTLE, args.wait), len(held), args.n, ", %d not known" % refused if refused else "", word, " (somebody was only slow to let go)" if word == "healthy" else ""))
         if args.json:
             print("JSON " + json.dumps({"test": word, "held": len(held), "n": args.n}))
         return {"healthy": 0, "LEAKING": 1}.get(word, 2)

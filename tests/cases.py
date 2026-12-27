@@ -196,6 +196,43 @@ def main():
         r = z.diagnose(earlier=first)
         got.append(bool(r["holders"]) and r["left"] < z.ENOUGH * r["started"])
     check("fewer than a quarter stayed: nobody is named, after the extra batch of 80 neither", not any(got), got.count(True))
+
+    class OnlyNew(s.FakePC):
+        """The holder keeps every fourth program, and never more than the newest `most` of them."""
+        most = 32
+
+        def spawn(self, n, keep=None):
+            batch = super().spawn(n, keep)
+            mine = [p for p in self.held if self.on(p)]
+            for p in mine[:-self.most]:
+                self.held[p] = []
+            return batch
+    got = []
+    for seed in range(12):
+        pc = OnlyNew(random.Random("cap %d" % seed), [("1 of 4", F, 0)])
+        pc.calm = True
+        pc.plug()
+        first = pc.spawn(6)
+        pc.sleep(3)
+        r = z.diagnose(earlier=first)
+        there = sum(1 for k in r["kids"] if pc.on(k[0]))
+        got.append((there, r["left"], bool(r["holders"]) and there < z.ENOUGH * r["started"]))
+    check("somebody keeps only the newest 32: what is left is counted, not added up", all(a == b and not c for a, b, c in got), got)
+    got = []
+    for seed in (7, 17, 21, 45):
+        pc = s.FakePC(random.Random("slow 0.1 %d" % seed), [(0.1, 8, 0)])
+        pc.plug()
+        first = pc.spawn(6)
+        pc.sleep(3)
+        r = z.diagnose(earlier=first)
+        got.append((r["kind"], [p for _, p, _ in r["holders"] if p != 101]))
+    check("a slow one that grabs 1 in 10 and lets all of them go: nobody innocent is named for it", not any(names for _, names in got), got)
+    two = {"kind": "program", "holders": [(30, 101, "a"), (30, 102, "b")], "shared": False}
+    real_diagnose, z.diagnose, got = z.diagnose, lambda earlier=(): two, []
+    for two["shared"] in (False, True):
+        got.append(s.one(random.Random(3), [("1 of 2", F, 0), ("2 of 2", F, 0)], [0, 1])[0])
+    z.diagnose = real_diagnose
+    check("simulate.py: two are guilty, and it says that one of them is. That is a list, not a full hit", got == ["a list", "right"], got)
     got = [ask(s.FakePC(r, [], "bare threads")) for r in many]
     check("a driver keeps their threads, with no handle on any of them: it is found, and no program is blamed", sum(a[0] == "driver" for a in got) >= 38 and not any(a[1] for a in got), got)
     got = {ask(KeepsTheFirst12(r, [(1.0, 8, 0)]), 12)[0] for r in many}
@@ -373,6 +410,31 @@ def main():
     with contextlib.redirect_stdout(said):
         z.say_test("unsure", [], [(9000, 1)] * 6, 6, 3.0, "Windows would not say what became of 6 of them")
         z.say_test("healthy", [], [(9000, 1)] * 6, 6, 3.0, "")
+    z.leak_test = lambda n=6, wait=3.0, keep=None: ("unsure", [(1, 2)], [(1, 1)] * n, "Windows would not say what became of 39 of them")
+    z._held, sys.argv, keep, out = lambda kids: ([(1, 2)], 39), ["zombie_alarm.py", "check", "-n", "40"], sys.argv, io.StringIO()
+    z.time = type("Clock", (), {"sleep": staticmethod(lambda n: None), "time": staticmethod(lambda: 1e9), "strftime": staticmethod(lambda *a: "")})
+    with contextlib.redirect_stdout(out):
+        got = z.main()
+    sys.argv = keep
+    for n, f in real.items():
+        setattr(z, n, f)
+    check("check -n 40: the same", got == 2 and "0 thrown away, 39 not known" in out.getvalue() and "39 thrown away" not in out.getvalue() and "1 of 40 still held, 39 not known" in out.getvalue(), out.getvalue())
+    keep = {n: getattr(z, n) for n in ("_books", "_times", "_image", "_parent", "_handles", "k32", "live")}
+    z.k32 = type("Kernel", (), {"GetExitCodeProcess": staticmethod(lambda h, code: 1)})
+    z._times, z._image, z._parent, z.live = lambda h: (5, 6), lambda h: "x", lambda h: 50, lambda born=False: {}
+    z._books, z._handles = lambda look=None: [look(h, 9000 + h) for h in (4, 8, 12)] and ({9012: [1, None]}, [77]), lambda h: None if h == 4 else 2
+    got = z.dead_pile()
+    for n, f in keep.items():
+        setattr(z, n, f)
+    check("the pile: a dead program whose handles Windows will not count is off limits, and no evidence against anybody", [d["pid"] for d in got[0]] == [9008] and sorted(got[1]) == [77, 9004, 9012], got)
+    piles_, out = [[{"pid": 9000 + 4 * i, "parent": 50, "held_by": "program", "born": 5} for i in range(120)], []], io.StringIO()
+    z.dead_pile, z.piles = lambda: (piles_.pop(0), [], {}, 0), lambda dead, floor=100: ([], len(dead), [])
+    z.diagnose = lambda *a, **k: {"kind": "none", "started": 30, "held": 0, "left": 0, "few": False, "how": "", "holders": [], "shared": False}
+    with contextlib.redirect_stdout(out):
+        got = z.cmd_who()
+    for n, f in real.items():
+        setattr(z, n, f)
+    check("who: a pile that went away during the closer look is not reported any more", got == 0 and "Healthy. 0 dead" in out.getvalue(), (got, out.getvalue()))
     check("six that Windows will not talk about were not thrown away", "0 thrown away, 6 not known" in said.getvalue() and "6 thrown away  ->  healthy" in said.getvalue(), said.getvalue())
     said, z._held, z.fingerprint, finger = io.StringIO(), lambda kids: ([], len(kids)), lambda *a, **k: None, z.fingerprint
     z.leak_test = lambda n=6, wait=3.0, keep=None: ("LEAKING" if keep is not None else "healthy", [(1, 2)] * 6 if keep is not None else [], [(1, 1)] * 6, "")
