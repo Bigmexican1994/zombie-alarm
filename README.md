@@ -116,11 +116,11 @@ Why an alarm: the fix for a driver leak is often a driver update or a device you
 
 Bugs were planted on purpose, in shuffled order, and the tool had to say what was wrong without being told:
 
-- **382 of 384 blind trials right**, on a real PC and in a virtual machine. With 95% confidence that is at least 98.4%. The other 2 times it said that it cannot tell, and named nobody.
+- **379 of 384 blind trials right**, on a real PC and in a virtual machine. With 95% confidence that is at least 97.3%. The other 5 times it said that it cannot tell, and named nobody.
 - 19 kinds of planted trouble: leaks by one program, by two at once, by threads, by four broken drivers, and innocent programs of several kinds that must not be blamed.
-- It named a program in 272 trials and never an innocent one.
+- It named a program in 268 trials and never an innocent one.
 - **16 of 16 driver line-ups** ended on the guilty driver. If the driver leaves a trace of its own that takes one try. If it leaves none, you go down a short list.
-- **63,000 made up PCs** with 60 restless innocent programs each, to see if luck can fool it. For any kind of leak it was wrong in at most 0.13%, and an innocent name came up at all, even on a "one of these" list, in at most 0.10%. These PCs are rough on purpose, and there it often says that it cannot tell.
+- **66,000 made up PCs** with 60 restless innocent programs each, to see if luck can fool it. For any kind of leak it was wrong in at most 0.30%, and an innocent name came up at all, even on a "one of these" list, in at most 0.07%. These PCs are rough on purpose, and there it often says that it cannot tell.
 
 The full numbers, the raw results and what they do **not** show are in [PROOF.md](PROOF.md).
 
@@ -163,6 +163,11 @@ It will not rip the dead programs away, and nothing can do that safely for a dri
 - Holding a closed program for more than 15 seconds counts as a leak. So a program that is slower than that gets named, too.
 - When many other programs start and end every second, it often says that it cannot tell. With that much going on luck could decide, so it names nobody. Try again when the PC is calmer.
 - If fewer than a quarter of the test programs stay for good, it says that something leaks but names nobody. With so few, an innocent program can fit by luck.
+- A leak that strikes only now and then, say one second out of every four, can get past the test, because all test programs start within a few seconds. What it leaves behind still shows: `count` tells how many there are, and from about 100 kept ones on the doctor reports the pile.
+- If a driver keeps everything and a program holds a few of them as well (up to 1 in 10), only the driver is named.
+- More than 1,000 programs that all close within a few seconds, on a PC where something is slow to let go, can set off the alarm's box about a pile. Run `count` a minute later.
+- If Windows itself started the programs of an old pile, it can list System [4] as the likely holder. You cannot close that one. Restart the PC.
+- With `--json`, `test` is what the quick test saw first and `kind` is the final answer. `slow` and `none` mean no leak, even with a program listed.
 - Windows' own System process has thousands of handles to programs on a healthy PC. So for an old pile it always could be the holder, and that proves nothing. The tool says so.
 - It needs a turn on the processor. With every core flat out for 10 seconds straight, its test programs cannot finish. Then it says "no clear answer" instead of guessing.
 - The table that turns a memory tag into a kernel routine has one entry so far (`D2d`). Additions are welcome.

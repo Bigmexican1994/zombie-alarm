@@ -1,17 +1,17 @@
 run,time,planted,noise,kind,how,extra_tags,suspects,marked_top,found,steps,seconds
-1,13:53:04,driver-tag,0,driver,reference,ZLk4,zleak4.sys zdecoy1.sys zdecoy2.sys zdecoy3.sys,zleak4.sys,zleak4.sys,1,62
-2,13:54:24,driver-ref,422,driver,reference,,zdecoy1.sys zdecoy2.sys zdecoy3.sys zleak1.sys,,zleak1.sys,4,80
-3,13:56:20,driver-handle,0,driver,handle,,zdecoy1.sys zdecoy2.sys zdecoy3.sys zleak3.sys,,zleak3.sys,4,115
-4,13:57:19,driver-tag,417,driver,reference,ZLk4,zleak4.sys zdecoy1.sys zdecoy2.sys zdecoy3.sys,zleak4.sys,zleak4.sys,1,59
-5,13:59:01,driver-handle,0,driver,handle,,zdecoy1.sys zdecoy2.sys zdecoy3.sys zleak3.sys,,zleak3.sys,4,103
-6,14:00:23,driver-ref,426,driver,reference,,zdecoy1.sys zdecoy2.sys zdecoy3.sys zleak1.sys,,zleak1.sys,4,81
-7,14:01:45,driver-ref,0,driver,reference,,zdecoy1.sys zdecoy2.sys zdecoy3.sys zleak1.sys,,zleak1.sys,4,82
-8,14:02:52,driver-d2d,422,driver,reference,D2d_,zdecoy2.sys zleak2.sys zdecoy1.sys zdecoy3.sys,zdecoy2.sys zleak2.sys,zleak2.sys,2,68
-9,14:03:53,driver-tag,0,driver,reference,ZLk4,zleak4.sys zdecoy1.sys zdecoy3.sys zdecoy2.sys,zleak4.sys,zleak4.sys,1,61
-10,14:05:17,driver-ref,427,driver,reference,,zdecoy1.sys zdecoy3.sys zdecoy2.sys zleak1.sys,,zleak1.sys,4,84
-11,14:06:57,driver-handle,0,driver,handle,,zdecoy1.sys zdecoy3.sys zdecoy2.sys zleak3.sys,,zleak3.sys,4,100
-12,14:08:03,driver-tag,429,driver,reference,ZLk4,zleak4.sys zdecoy1.sys zdecoy3.sys zdecoy2.sys,zleak4.sys,zleak4.sys,1,66
-13,14:09:24,driver-d2d,0,driver,reference,D2d_,zdecoy2.sys zleak2.sys zdecoy1.sys zdecoy3.sys,zdecoy2.sys zleak2.sys,zleak2.sys,2,81
-14,14:11:19,driver-d2d,426,driver,reference,D2d_,zdecoy2.sys zleak2.sys zdecoy1.sys zdecoy3.sys,zdecoy2.sys zleak2.sys,zleak2.sys,2,115
-15,14:13:12,driver-d2d,0,driver,reference,D2d_,zdecoy2.sys zleak2.sys zdecoy1.sys zdecoy3.sys,zdecoy2.sys zleak2.sys,zleak2.sys,2,113
-16,14:14:56,driver-handle,634,driver,handle,,zdecoy1.sys zdecoy3.sys zdecoy2.sys zleak3.sys,,zleak3.sys,4,104
+1,18:00:11,driver-tag,0,driver,reference,ZLk4,zleak4.sys zdecoy1.sys zdecoy2.sys zdecoy3.sys,zleak4.sys,zleak4.sys,1,54
+2,18:01:24,driver-ref,421,driver,reference,,zdecoy1.sys zdecoy2.sys zdecoy3.sys zleak1.sys,,zleak1.sys,4,73
+3,18:02:59,driver-handle,0,driver,handle,,zdecoy1.sys zdecoy2.sys zdecoy3.sys zleak3.sys,,zleak3.sys,4,95
+4,18:03:57,driver-tag,436,driver,reference,ZLk4,zleak4.sys zdecoy1.sys zdecoy2.sys zdecoy3.sys,zleak4.sys,zleak4.sys,1,59
+5,18:05:32,driver-handle,0,driver,handle,,zdecoy1.sys zdecoy2.sys zdecoy3.sys zleak3.sys,,zleak3.sys,4,94
+6,18:06:50,driver-ref,468,driver,reference,,zdecoy1.sys zdecoy2.sys zdecoy3.sys zleak1.sys,,zleak1.sys,4,79
+7,18:08:08,driver-ref,0,driver,reference,,zdecoy1.sys zdecoy2.sys zdecoy3.sys zleak1.sys,,zleak1.sys,4,77
+8,18:09:14,driver-d2d,431,driver,reference,D2d_,zdecoy2.sys zleak2.sys zdecoy1.sys zdecoy3.sys,zdecoy2.sys zleak2.sys,zleak2.sys,2,66
+9,18:10:12,driver-tag,0,driver,reference,ZLk4,zleak4.sys zdecoy1.sys zdecoy3.sys zdecoy2.sys,zleak4.sys,zleak4.sys,1,58
+10,18:11:29,driver-ref,436,driver,reference,,zdecoy1.sys zdecoy3.sys zdecoy2.sys zleak1.sys,,zleak1.sys,4,77
+11,18:13:05,driver-handle,0,driver,handle,,zdecoy1.sys zdecoy3.sys zdecoy2.sys zleak3.sys,,zleak3.sys,4,95
+12,18:14:03,driver-tag,435,driver,reference,ZLk4,zleak4.sys zdecoy1.sys zdecoy3.sys zdecoy2.sys,zleak4.sys,zleak4.sys,1,59
+13,18:15:07,driver-d2d,0,driver,reference,D2d_,zdecoy2.sys zleak2.sys zdecoy1.sys zdecoy3.sys,zdecoy2.sys zleak2.sys,zleak2.sys,2,64
+14,18:16:13,driver-d2d,436,driver,reference,D2d_,zdecoy2.sys zleak2.sys zdecoy1.sys zdecoy3.sys,zdecoy2.sys zleak2.sys,zleak2.sys,2,66
+15,18:17:20,driver-d2d,0,driver,reference,D2d_,zdecoy2.sys zleak2.sys zdecoy1.sys zdecoy3.sys,zdecoy2.sys zleak2.sys,zleak2.sys,2,67
+16,18:19:00,driver-handle,619,driver,handle,,zdecoy1.sys zdecoy3.sys zdecoy2.sys zleak3.sys,,zleak3.sys,4,100

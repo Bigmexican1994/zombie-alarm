@@ -1,193 +1,193 @@
 trial,time,planted,bug_ids,guilty_ids,bystander_id,test,held,kind,how,named_ids,maybe,answer,correct,seconds
-1,12:03:41,slow-beside,13088 54600,54600,0,LEAKING,6,program,process,54600,0,watch-proc,1,47.1
-2,12:03:55,own-thread,17556,17556,47248,healthy,0,hoarder,thread,17556,0,own-thread,1,14.2
-3,12:04:43,late-beside,14952 49180,49180,0,LEAKING,6,program,process,49180,0,watch-proc,1,48.2
-4,12:05:30,late-beside,46672 25872,25872,48144,LEAKING,6,program,process,25872,0,watch-proc,1,46.9
-5,12:06:18,split-thread,39804 17324,39804 17324,0,LEAKING,6,program,thread,17324 39804,0,watch-thread,1,47.2
-6,12:07:01,watch-side,40380,40380,13924,LEAKING,6,program,thread,40380,0,watch-thread,1,43.5
-7,12:07:48,one-each,43880 53208,43880 53208,0,LEAKING,6,program,both,53208 43880,0,one-each,1,47.2
-8,12:09:54,split-proc,5748 49108,5748 49108,49176,LEAKING,6,program,process,49108 5748,0,watch-proc,1,125.7
-9,12:10:07,own-proc,54056,54056,0,healthy,0,hoarder,process,54056,0,own-proc,1,13.2
-10,12:10:51,watch-side,34144,34144,55220,LEAKING,6,program,thread,34144,0,watch-thread,1,43.6
-11,12:11:05,innocent-parent,16708,16708,0,healthy,0,unclear,pile,,9,"pile, unnamed",1,13.9
-12,12:11:19,own-mixed,49012,49012,52392,healthy,0,hoarder,both,49012,0,own-mixed,1,14.2
-13,12:12:03,flock-beside,51056 6936,6936,0,LEAKING,6,program,process,6936,0,watch-proc,1,44.1
-14,12:12:51,late-beside,51036 45680,45680,37096,LEAKING,6,program,process,45680,0,watch-proc,1,47.6
-15,12:13:35,half-slow,54576,54576,0,LEAKING,6,program,process,54576,0,watch-proc,1,44.5
-16,12:13:49,own-thread,47684,47684,50188,healthy,0,hoarder,thread,47684,0,own-thread,1,14.1
-17,12:14:37,late-beside,45780 54720,54720,0,LEAKING,6,program,process,54720,0,watch-proc,1,47.7
-18,12:16:29,own-mixed,52536,52536,54992,healthy,0,hoarder,both,52536,0,own-mixed,1,13.8
-19,12:17:16,one-each,23404 42228,23404 42228,0,LEAKING,6,program,both,42228 23404,0,one-each,1,47.3
-20,12:17:30,own-thread,33632,33632,19096,healthy,0,hoarder,thread,33632,0,own-thread,1,14.0
-21,12:17:52,slow-watch,41972,41972,0,LEAKING,6,slow,process,,0,slow-watch,1,22.1
-22,12:18:40,slow-beside,53228 47032,47032,20484,LEAKING,6,program,process,47032,0,watch-proc,1,48.3
-23,12:19:28,one-each,47532 50440,47532 50440,0,LEAKING,6,program,both,50440 47532,0,one-each,1,47.4
-24,12:20:12,half-slow,52612,52612,52520,LEAKING,6,program,process,52612,0,watch-proc,1,44.4
-25,12:20:34,slow-watch,48488,48488,0,LEAKING,6,slow,process,,0,slow-watch,1,21.8
-26,12:21:22,late-beside,48524 42988,42988,43044,LEAKING,6,program,process,42988,0,watch-proc,1,47.4
-27,12:21:35,own-thread,10280,10280,0,healthy,0,hoarder,thread,10280,0,own-thread,1,13.5
-28,12:22:23,split-thread,50496 45124,50496 45124,52232,LEAKING,6,program,thread,45124 50496,0,watch-thread,1,47.8
-29,12:23:07,watch-thread,50236,50236,0,LEAKING,6,program,thread,50236,0,watch-thread,1,44.3
-30,12:23:55,split-thread,55004 46900,55004 46900,29380,LEAKING,6,program,thread,55004 46900,0,watch-thread,1,47.6
-31,12:24:43,split-proc,54556 54372,54556 54372,0,LEAKING,6,program,process,54556 54372,0,watch-proc,1,47.8
-32,12:25:27,half-slow,49404,49404,18672,LEAKING,6,program,process,49404,0,watch-proc,1,44.3
-33,12:26:14,split-proc,44284 49384,44284 49384,0,LEAKING,6,program,process,49384 44284,0,watch-proc,1,47.5
-34,12:26:28,own-mixed,53260,53260,43752,healthy,0,hoarder,both,53260,0,own-mixed,1,13.9
-35,12:27:13,watch-thread,51224,51224,0,LEAKING,6,program,thread,51224,0,watch-thread,1,44.2
-36,12:27:26,own-thread,53876,53876,13764,healthy,0,hoarder,thread,53876,0,own-thread,1,13.8
-37,12:28:10,watch-thread,51356,51356,0,LEAKING,6,program,thread,51356,0,watch-thread,1,44.1
-38,12:28:55,watch-side,33416,33416,47824,LEAKING,6,program,thread,33416,0,watch-thread,1,44.3
-39,12:29:09,innocent-parent,27628,27628,0,healthy,0,unclear,pile,,8,"pile, unnamed",1,14.3
-40,12:31:23,none,,,43280,healthy,0,none,,,0,none,1,8.1
-41,12:32:11,one-each,53696 10048,53696 10048,0,LEAKING,6,program,both,53696 10048,0,one-each,1,47.7
-42,12:32:55,watch-side,22868,22868,54668,LEAKING,6,program,thread,22868,0,watch-thread,1,44.3
-43,12:33:17,slow-watch,10064,10064,0,LEAKING,6,slow,process,,0,slow-watch,1,21.8
-44,12:34:01,half-slow,33656,33656,31208,LEAKING,6,program,process,33656,0,watch-proc,1,44.3
-45,12:34:49,one-each,47008 4160,47008 4160,0,LEAKING,6,program,both,47008 4160,0,one-each,1,47.5
-46,12:35:03,innocent-parent,37572,37572,9528,healthy,0,unclear,pile,,8,"pile, unnamed",1,13.9
-47,12:35:47,watch-side,27628,27628,0,LEAKING,6,program,thread,27628,0,watch-thread,1,44.3
-48,12:36:01,innocent-parent,43812,43812,47204,healthy,0,unclear,pile,,9,"pile, unnamed",1,13.8
-49,12:36:45,watch-proc,45716,45716,0,LEAKING,6,program,process,45716,0,watch-proc,1,44.3
-50,12:37:29,watch-proc,37784,37784,54868,LEAKING,6,program,process,37784,0,watch-proc,1,44.2
-51,12:38:14,flock-beside,25764 48000,48000,0,LEAKING,6,program,process,48000,0,watch-proc,1,44.2
-52,12:38:58,half-slow,55144,55144,53112,LEAKING,6,program,process,55144,0,watch-proc,1,44.2
-53,12:39:42,half-slow,39340,39340,0,LEAKING,6,program,process,39340,0,watch-proc,1,44.1
-54,12:41:29,flock-beside,9292 46968,46968,54140,LEAKING,6,program,process,46968,0,watch-proc,1,106.9
-55,12:42:13,flock-beside,46392 27368,27368,0,LEAKING,6,program,process,27368,0,watch-proc,1,44.4
-56,12:43:17,slow-beside,51320 48612,48612,53740,LEAKING,6,program,process,48612,0,watch-proc,1,63.6
-57,12:44:04,split-proc,18728 49448,18728 49448,0,LEAKING,6,program,process,18728 49448,0,watch-proc,1,47.3
-58,12:47:02,one-each,53404 55276,53404 55276,48120,LEAKING,6,program,both,55276 53404,0,one-each,1,47.2
-59,12:47:16,own-proc,13804,13804,0,healthy,0,hoarder,process,13804,0,own-proc,1,14.0
-60,12:47:30,own-mixed,52512,52512,12844,healthy,0,hoarder,both,52512,0,own-mixed,1,13.7
-61,12:47:38,none,,,0,healthy,0,none,,,0,none,1,7.9
-62,12:48:00,slow-watch,49616,49616,32052,LEAKING,6,slow,process,,0,slow-watch,1,21.8
-63,12:48:08,none,,,0,healthy,0,none,,,0,none,1,8.0
-64,12:48:16,none,,,13380,healthy,0,none,,,0,none,1,8.0
-65,12:49:00,half-slow,16592,16592,0,LEAKING,6,program,process,16592,0,watch-proc,1,44.2
-66,12:49:14,innocent-parent,37088,37088,43080,healthy,0,unclear,pile,,8,"pile, unnamed",1,14.2
-67,12:50:02,one-each,52476 51256,52476 51256,0,LEAKING,6,program,both,52476 51256,0,one-each,1,47.5
-68,12:50:47,watch-side,53580,53580,47900,LEAKING,6,program,thread,53580,0,watch-thread,1,44.6
-69,12:51:31,watch-side,48712,48712,0,LEAKING,6,program,thread,48712,0,watch-thread,1,44.4
-70,12:51:39,none,,,51728,healthy,0,none,,,0,none,1,8.0
-71,12:52:23,watch-proc,47956,47956,0,LEAKING,6,program,process,47956,0,watch-proc,1,44.4
-72,12:53:27,slow-beside,54452 49784,49784,50240,LEAKING,6,program,process,49784,0,watch-proc,1,63.4
-73,12:53:35,none,,,0,healthy,0,none,,,0,none,1,8.0
-74,12:54:19,watch-side,24732,24732,49676,LEAKING,6,program,thread,24732,0,watch-thread,1,44.4
-75,12:54:33,own-mixed,51624,51624,0,healthy,0,hoarder,both,51624,0,own-mixed,1,13.5
-76,12:54:46,own-mixed,47192,47192,19096,healthy,0,hoarder,both,47192,0,own-mixed,1,13.5
-77,12:55:31,flock-beside,46672 52696,52696,0,LEAKING,6,program,process,52696,0,watch-proc,1,44.5
-78,12:56:15,flock-beside,48120 47056,47056,25156,LEAKING,6,program,process,47056,0,watch-proc,1,44.5
-79,12:57:03,split-thread,22792 43128,22792 43128,0,LEAKING,6,program,thread,43128 22792,0,watch-thread,1,47.8
-80,12:57:17,own-proc,9296,9296,22868,healthy,0,hoarder,process,9296,0,own-proc,1,13.9
-81,12:58:04,late-beside,52412 45692,45692,0,LEAKING,6,program,process,45692,0,watch-proc,1,47.4
-82,12:58:26,slow-watch,9712,9712,3436,LEAKING,6,slow,process,,0,slow-watch,1,21.7
-83,12:59:10,watch-side,49384,49384,0,LEAKING,6,program,thread,49384,0,watch-thread,1,44.3
-84,13:02:03,late-beside,47648 34632,34632,10340,LEAKING,6,program,process,34632,0,watch-proc,1,47.4
-85,13:02:47,watch-proc,52340,52340,0,LEAKING,6,program,process,52340,0,watch-proc,1,44.2
-86,13:03:31,half-slow,30144,30144,8132,LEAKING,6,program,process,30144,0,watch-proc,1,44.1
-87,13:04:18,split-thread,45324 45712,45324 45712,0,LEAKING,6,program,thread,45712 45324,0,watch-thread,1,47.1
-88,13:05:02,watch-thread,41428,41428,2728,LEAKING,6,program,thread,41428,0,watch-thread,1,44.1
-89,13:06:03,slow-beside,47660 49828,49828,0,LEAKING,6,program,process,49828,0,watch-proc,1,60.8
-90,13:06:50,late-beside,40204 2204,2204,53568,LEAKING,6,program,process,2204,0,watch-proc,1,47.2
-91,13:07:37,split-thread,34076 50140,34076 50140,0,LEAKING,6,program,thread,50140 34076,0,watch-thread,1,47.2
-92,13:08:38,split-thread,53160 52116,53160 52116,48284,LEAKING,6,program,thread,52116 53160,0,watch-thread,1,60.7
-93,13:09:25,slow-beside,55156 52008,52008,0,LEAKING,6,program,process,52008,0,watch-proc,1,47.0
-94,13:09:47,slow-watch,6452,6452,46152,LEAKING,6,slow,process,,0,slow-watch,1,21.9
-95,13:10:34,split-proc,30552 52168,30552 52168,0,LEAKING,6,program,process,52168 30552,0,watch-proc,1,47.0
-96,13:11:19,watch-proc,47248,47248,47888,LEAKING,6,program,process,47248,0,watch-proc,1,44.4
-97,13:12:03,watch-proc,13560,13560,0,LEAKING,6,program,process,13560,0,watch-proc,1,44.0
-98,13:12:50,split-proc,14000 43540,14000 43540,45924,LEAKING,6,program,process,43540 14000,0,watch-proc,1,47.2
-99,13:13:33,watch-thread,34144,34144,0,LEAKING,6,program,thread,34144,0,watch-thread,1,43.6
-100,13:14:17,watch-side,49040,49040,51952,LEAKING,6,program,thread,49040,0,watch-thread,1,43.4
-101,13:16:23,none,,,0,healthy,0,none,,,0,none,1,7.9
-102,13:17:06,watch-proc,47300,47300,46492,LEAKING,6,program,process,47300,0,watch-proc,1,43.4
-103,13:17:50,flock-beside,54488 16820,16820,0,LEAKING,6,program,process,16820,0,watch-proc,1,43.7
-104,13:18:34,flock-beside,13068 32796,32796,6540,LEAKING,6,program,process,32796,0,watch-proc,1,43.7
-105,13:19:17,flock-beside,43656 46136,46136,0,LEAKING,6,program,process,46136,0,watch-proc,1,43.2
-106,13:20:00,watch-thread,48184,48184,54980,LEAKING,6,program,thread,48184,0,watch-thread,1,43.3
-107,13:20:47,split-proc,46168 26760,46168 26760,0,LEAKING,6,program,process,46168 26760,0,watch-proc,1,46.6
-108,13:20:55,none,,,48932,healthy,0,none,,,0,none,1,7.9
-109,13:21:58,slow-beside,48224 3984,3984,0,LEAKING,6,program,process,3984,0,watch-proc,1,62.9
-110,13:22:11,own-proc,48196,48196,11296,healthy,0,hoarder,process,48196,0,own-proc,1,13.6
-111,13:22:25,own-proc,11776,11776,0,healthy,0,hoarder,process,11776,0,own-proc,1,13.5
-112,13:23:08,half-slow,53792,53792,53952,LEAKING,6,program,process,53792,0,watch-proc,1,43.5
-113,13:23:55,split-thread,48616 47276,48616 47276,0,LEAKING,6,program,thread,48616 47276,0,watch-thread,1,46.8
-114,13:24:58,slow-beside,49852 46392,46392,48268,LEAKING,6,program,process,46392,0,watch-proc,1,63.0
-115,13:25:41,half-slow,20064,20064,0,LEAKING,6,program,process,20064,0,watch-proc,1,43.4
-116,13:26:03,slow-watch,11096,11096,47488,LEAKING,6,slow,process,,0,slow-watch,1,21.3
-117,13:26:49,split-thread,22904 52860,22904 52860,0,LEAKING,6,program,thread,52860 22904,0,watch-thread,1,46.6
-118,13:27:32,watch-side,53300,53300,5492,LEAKING,6,program,thread,53300,0,watch-thread,1,43.2
-119,13:28:19,split-proc,53400 15640,53400 15640,0,LEAKING,6,program,process,53400 15640,0,watch-proc,1,46.7
-120,13:28:27,none,,,45332,healthy,0,none,,,0,none,1,7.9
-121,13:28:41,own-proc,42656,42656,0,healthy,0,hoarder,process,42656,0,own-proc,1,13.5
-122,13:28:54,own-thread,43140,43140,38172,healthy,0,hoarder,thread,43140,0,own-thread,1,13.3
-123,13:29:08,innocent-parent,38032,38032,0,healthy,0,unclear,pile,,8,"pile, unnamed",1,14.2
-124,13:31:36,slow-watch,20692,20692,44280,LEAKING,6,slow,process,,0,slow-watch,1,21.3
-125,13:32:20,watch-thread,51092,51092,0,LEAKING,6,program,thread,51092,0,watch-thread,1,43.8
-126,13:33:05,watch-proc,50744,50744,33716,LEAKING,6,program,process,50744,0,watch-proc,1,44.6
-127,13:33:19,own-thread,52256,52256,0,healthy,0,hoarder,thread,52256,0,own-thread,1,14.3
-128,13:33:33,own-mixed,47656,47656,43628,healthy,0,hoarder,both,47656,0,own-mixed,1,14.1
-129,13:34:18,flock-beside,52252 55176,55176,0,LEAKING,6,program,process,55176,0,watch-proc,1,44.5
-130,13:34:31,own-mixed,5420,5420,45196,healthy,0,hoarder,both,5420,0,own-mixed,1,13.1
-131,13:35:15,watch-proc,26680,26680,0,LEAKING,6,program,process,26680,0,watch-proc,1,43.7
-132,13:35:23,none,,,31108,healthy,0,none,,,0,none,1,8.0
-133,13:36:06,watch-proc,48712,48712,0,LEAKING,6,program,process,48712,0,watch-proc,1,43.4
-134,13:36:20,own-proc,42280,42280,53052,healthy,0,hoarder,process,42280,0,own-proc,1,14.0
-135,13:37:07,late-beside,42784 43668,43668,0,LEAKING,6,program,process,43668,0,watch-proc,1,47.1
-136,13:37:21,innocent-parent,2348,2348,49380,healthy,0,unclear,pile,,8,"pile, unnamed",1,13.5
-137,13:37:34,innocent-parent,14456,14456,0,healthy,0,unclear,pile,,8,"pile, unnamed",1,13.3
-138,13:38:21,split-thread,51060 52008,51060 52008,42200,LEAKING,6,program,thread,52008 51060,0,watch-thread,1,47.0
-139,13:38:34,own-proc,54116,54116,0,healthy,0,hoarder,process,54116,0,own-proc,1,13.1
-140,13:39:21,late-beside,55208 49296,49296,54496,LEAKING,6,program,process,49296,0,watch-proc,1,46.8
-141,13:40:09,split-proc,8560 47176,8560 47176,0,LEAKING,6,program,process,47176 8560,0,watch-proc,1,48.0
-142,13:40:24,own-proc,7408,7408,32844,healthy,0,hoarder,process,7408,0,own-proc,1,14.5
-143,13:40:38,own-mixed,17680,17680,0,healthy,0,hoarder,both,17680,0,own-mixed,1,14.2
-144,13:41:26,one-each,49788 8860,49788 8860,17460,LEAKING,6,program,both,49788 8860,0,one-each,1,47.9
-145,13:42:13,slow-beside,54112 6924,6924,0,LEAKING,6,program,process,6924,0,watch-proc,1,47.6
-146,13:42:28,own-thread,50644,50644,49092,healthy,0,hoarder,thread,50644,0,own-thread,1,14.2
-147,13:42:42,own-mixed,54028,54028,0,healthy,0,hoarder,both,54028,0,own-mixed,1,13.9
-148,13:43:26,watch-proc,49760,49760,51136,LEAKING,6,program,process,49760,0,watch-proc,1,44.5
-149,13:43:48,slow-watch,48872,48872,0,LEAKING,6,slow,process,,0,slow-watch,1,21.6
-150,13:46:59,watch-thread,53760,53760,50836,LEAKING,6,program,thread,53760,0,watch-thread,1,44.7
-151,13:47:47,split-thread,31660 47984,31660 47984,0,LEAKING,6,program,thread,47984 31660,0,watch-thread,1,47.4
-152,13:48:09,slow-watch,48840,48840,54484,LEAKING,6,slow,process,,0,slow-watch,1,22.0
-153,13:48:23,innocent-parent,52364,52364,0,healthy,0,unclear,pile,,9,"pile, unnamed",1,14.3
-154,13:48:37,own-thread,52656,52656,34024,healthy,0,hoarder,thread,52656,0,own-thread,1,14.3
-155,13:49:25,late-beside,44324 46616,46616,0,LEAKING,6,program,process,46616,0,watch-proc,1,47.9
-156,13:49:38,own-proc,7696,7696,47376,healthy,0,hoarder,process,7696,0,own-proc,1,13.0
-157,13:49:52,own-mixed,17092,17092,0,healthy,0,hoarder,both,17092,0,own-mixed,1,13.1
-158,13:50:39,one-each,55148 33236,55148 33236,34068,LEAKING,6,program,both,55148 33236,0,one-each,1,47.3
-159,13:51:22,half-slow,12972,12972,0,LEAKING,6,program,process,12972,0,watch-proc,1,43.5
-160,13:51:36,own-thread,33896,33896,46280,healthy,0,hoarder,thread,33896,0,own-thread,1,13.3
-161,13:52:20,watch-thread,50792,50792,0,LEAKING,6,program,thread,50792,0,watch-thread,1,44.1
-162,13:53:25,slow-beside,49036 52976,52976,49072,LEAKING,6,program,process,52976,0,watch-proc,1,64.7
-163,13:53:33,none,,,0,healthy,0,none,,,0,none,1,8.0
-164,13:54:16,half-slow,23136,23136,47276,LEAKING,6,program,process,23136,0,watch-proc,1,43.8
-165,13:54:30,own-thread,55136,55136,0,healthy,0,hoarder,thread,55136,0,own-thread,1,13.9
-166,13:55:20,watch-side,40764,40764,48116,LEAKING,6,program,thread,40764,0,watch-thread,1,49.2
-167,13:55:37,own-thread,50232,50232,0,healthy,0,hoarder,thread,50232,0,own-thread,1,17.8
-168,13:56:27,split-proc,49204 51688,49204 51688,47008,LEAKING,6,program,process,49204 51688,0,watch-proc,1,50.1
-169,13:57:11,watch-thread,1588,1588,0,LEAKING,6,program,thread,1588,0,watch-thread,1,43.9
-170,13:57:26,innocent-parent,46672,46672,50248,healthy,0,unclear,pile,,8,"pile, unnamed",1,14.8
-171,13:58:10,watch-thread,12732,12732,0,LEAKING,6,program,thread,12732,0,watch-thread,1,44.3
-172,13:59:00,slow-beside,47904 51768,51768,40088,LEAKING,6,program,process,51768,0,watch-proc,1,49.1
-173,13:59:44,watch-thread,3644,3644,0,LEAKING,6,program,thread,3644,0,watch-thread,1,44.3
-174,14:01:37,slow-watch,32936,32936,42112,LEAKING,6,slow,process,,0,slow-watch,1,21.9
-175,14:02:24,late-beside,25088 35228,35228,0,LEAKING,6,program,process,35228,0,watch-proc,1,47.2
-176,14:02:46,slow-watch,32484,32484,49460,LEAKING,6,slow,process,,0,slow-watch,1,21.5
-177,14:02:59,own-mixed,50632,50632,0,healthy,0,hoarder,both,50632,0,own-mixed,1,13.6
-178,14:03:13,innocent-parent,39716,39716,25632,healthy,0,unclear,pile,,9,"pile, unnamed",1,13.8
-179,14:04:00,split-proc,13636 51644,13636 51644,0,LEAKING,6,program,process,13636 51644,0,watch-proc,1,46.9
-180,14:05:03,slow-beside,46384 51900,51900,52188,LEAKING,6,program,process,51900,0,watch-proc,1,63.3
-181,14:05:50,one-each,45708 43292,45708 43292,0,LEAKING,6,program,both,45708 43292,0,one-each,1,46.9
-182,14:06:37,split-thread,53008 44404,53008 44404,39900,LEAKING,6,program,thread,53008 44404,0,watch-thread,1,46.9
-183,14:06:45,none,,,0,healthy,0,none,,,0,none,1,7.8
-184,14:07:32,one-each,50600 46752,50600 46752,46244,LEAKING,6,program,both,50600 46752,0,one-each,1,46.8
-185,14:08:21,split-proc,18032 51648,18032 51648,0,LEAKING,6,program,process,51648 18032,0,watch-proc,1,49.6
-186,14:09:10,one-each,21492 50144,21492 50144,37720,LEAKING,6,program,both,50144 21492,0,one-each,1,48.8
-187,14:11:57,flock-beside,42556 7312,7312,0,LEAKING,6,program,process,7312,0,watch-proc,1,167.3
-188,14:14:09,flock-beside,47244 33024,33024,39112,LEAKING,6,program,process,33024,0,watch-proc,1,131.7
-189,14:16:28,own-proc,17228,17228,0,healthy,0,hoarder,process,17228,0,own-proc,1,12.9
-190,14:17:11,watch-proc,54000,54000,51776,LEAKING,6,program,process,54000,0,watch-proc,1,43.3
-191,14:17:24,innocent-parent,53352,53352,0,healthy,0,unclear,pile,,9,"pile, unnamed",1,13.1
-192,14:17:37,own-proc,55088,55088,52500,healthy,0,hoarder,process,55088,0,own-proc,1,13.1
+1,16:24:49,slow-beside,26288 58556,58556,0,LEAKING,6,program,process,58556,,watch-proc,1,65.3
+2,16:25:04,own-thread,59448,59448,60140,healthy,0,hoarder,thread,59448,,own-thread,1,14.8
+3,16:25:53,late-beside,61876 60924,60924,0,LEAKING,6,program,process,60924,,watch-proc,1,49.5
+4,16:26:41,late-beside,60744 63052,63052,60952,LEAKING,6,program,process,63052,,watch-proc,1,47.9
+5,16:27:30,split-thread,61476 64116,61476 64116,0,LEAKING,6,program,thread,61476 64116,,watch-thread,1,48.4
+6,16:28:14,watch-side,64404,64404,61868,LEAKING,6,program,thread,64404,,watch-thread,1,44.6
+7,16:29:02,one-each,65188 65064,65188 65064,0,LEAKING,6,program,both,65188 65064,,one-each,1,48.1
+8,16:32:05,split-proc,67920 59996,67920 59996,69512,LEAKING,6,program,process,59996 67920,,watch-proc,1,49.9
+9,16:32:33,own-proc,66092,66092,0,healthy,0,unclear,pile,,66092 2208 37664 2336 2084 1548 19584 1916,"pile, unnamed",0,27.3
+10,16:33:18,watch-side,69168,69168,66592,LEAKING,6,program,thread,69168,,watch-thread,1,45.5
+11,16:33:33,innocent-parent,62892,62892,0,healthy,0,unclear,pile,,62892 2208 2336 37664 2084 1548 19584 1916,"pile, unnamed",1,15.0
+12,16:34:00,own-mixed,61676,61676,69380,healthy,0,unclear,pile,,61676 22520 34728 1816 30232 2208 2336 37664,"pile, unnamed",0,27.0
+13,16:36:02,flock-beside,65576 67660,67660,0,LEAKING,6,program,process,67660,,watch-proc,1,122.1
+14,16:37:41,late-beside,50508 55356,55356,53960,LEAKING,6,program,process,55356,,watch-proc,1,98.5
+15,16:38:26,half-slow,61052,61052,0,LEAKING,6,program,process,61052,,watch-proc,1,45.3
+16,16:38:41,own-thread,60164,60164,67192,healthy,0,hoarder,thread,60164,,own-thread,1,15.0
+17,16:39:30,late-beside,26656 64164,64164,0,LEAKING,6,program,process,64164,,watch-proc,1,48.9
+18,16:39:56,own-mixed,50012,50012,6036,healthy,0,unclear,pile,,50012 34728 22520 1816 30232 2208 2336 37664,"pile, unnamed",0,25.9
+19,16:40:48,one-each,66892 58516,66892 58516,0,LEAKING,6,program,both,66892 58516,,one-each,1,52.0
+20,16:41:03,own-thread,62188,62188,44076,healthy,0,hoarder,thread,62188,,own-thread,1,15.3
+21,16:41:26,slow-watch,68840,68840,0,LEAKING,6,slow,process,,,slow-watch,1,22.6
+22,16:42:31,slow-beside,69052 13568,13568,63816,LEAKING,6,program,process,13568,,watch-proc,1,65.1
+23,16:43:18,one-each,56492 55764,56492 55764,0,LEAKING,6,program,both,56492 55764,,one-each,1,47.3
+24,16:44:03,half-slow,47616,47616,62172,LEAKING,6,program,process,47616,,watch-proc,1,45.0
+25,16:46:37,slow-watch,60428,60428,0,LEAKING,6,slow,process,,,slow-watch,1,22.2
+26,16:47:25,late-beside,48476 68396,68396,56148,LEAKING,6,program,process,68396,,watch-proc,1,48.6
+27,16:47:40,own-thread,58364,58364,0,healthy,0,hoarder,thread,58364,,own-thread,1,14.5
+28,16:48:28,split-thread,55520 58900,55520 58900,52384,LEAKING,6,program,thread,55520 58900,,watch-thread,1,48.5
+29,16:49:13,watch-thread,67136,67136,0,LEAKING,6,program,thread,67136,,watch-thread,1,45.0
+30,16:50:02,split-thread,58588 61588,58588 61588,67808,LEAKING,6,program,thread,58588 61588,,watch-thread,1,48.3
+31,16:50:49,split-proc,48072 62468,48072 62468,0,LEAKING,6,program,process,48072 62468,,watch-proc,1,47.8
+32,16:51:33,half-slow,68492,68492,33812,LEAKING,6,program,process,68492,,watch-proc,1,44.0
+33,16:52:21,split-proc,59800 66364,59800 66364,0,LEAKING,6,program,process,59800 66364,,watch-proc,1,47.9
+34,16:52:36,own-mixed,62052,62052,64872,healthy,0,hoarder,both,62052,,own-mixed,1,14.5
+35,16:53:21,watch-thread,50740,50740,0,LEAKING,6,program,thread,50740,,watch-thread,1,45.0
+36,16:53:35,own-thread,61756,61756,42688,healthy,0,hoarder,thread,61756,,own-thread,1,14.4
+37,16:54:20,watch-thread,20088,20088,0,LEAKING,6,program,thread,20088,,watch-thread,1,44.7
+38,16:55:05,watch-side,32636,32636,59400,LEAKING,6,program,thread,32636,,watch-thread,1,45.0
+39,16:55:20,innocent-parent,60004,60004,0,healthy,0,unclear,pile,,60004 2208 2336 37664 2084 1548 19584 1916,"pile, unnamed",1,14.9
+40,16:55:28,none,,,60568,healthy,0,none,,,,none,1,8.1
+41,16:56:16,one-each,63664 65084,63664 65084,0,LEAKING,6,program,both,65084 63664,,one-each,1,47.7
+42,16:57:00,watch-side,67488,67488,48960,LEAKING,6,program,thread,67488,,watch-thread,1,44.3
+43,16:57:22,slow-watch,57156,57156,0,LEAKING,6,slow,process,,,slow-watch,1,22.1
+44,16:58:07,half-slow,37224,37224,69392,LEAKING,6,program,process,37224,,watch-proc,1,44.4
+45,16:58:54,one-each,44056 62572,44056 62572,0,LEAKING,6,program,both,62572 44056,,one-each,1,47.0
+46,16:59:07,innocent-parent,50184,50184,47408,healthy,0,unclear,pile,,50184 2208 37664 2084 2336 1548 19584 1916,"pile, unnamed",1,13.8
+47,17:01:59,watch-side,58172,58172,0,LEAKING,6,program,thread,58172,,watch-thread,1,43.9
+48,17:02:13,innocent-parent,53088,53088,14156,healthy,0,unclear,pile,,53088 2208 37664 2084 2336 1548 19584 1916,"pile, unnamed",1,14.1
+49,17:02:57,watch-proc,61104,61104,0,LEAKING,6,program,process,61104,,watch-proc,1,43.9
+50,17:03:41,watch-proc,54672,54672,58524,LEAKING,6,program,process,54672,,watch-proc,1,43.7
+51,17:04:25,flock-beside,54920 64812,64812,0,LEAKING,6,program,process,64812,,watch-proc,1,43.6
+52,17:05:08,half-slow,57308,57308,47936,LEAKING,6,program,process,57308,,watch-proc,1,43.6
+53,17:05:52,half-slow,49284,49284,0,LEAKING,6,program,process,49284,,watch-proc,1,43.6
+54,17:06:36,flock-beside,48028 67380,67380,66076,LEAKING,6,program,process,67380,,watch-proc,1,43.9
+55,17:07:20,flock-beside,58116 64560,64560,0,LEAKING,6,program,process,64560,,watch-proc,1,43.8
+56,17:08:07,slow-beside,68316 52532,52532,43896,LEAKING,6,program,process,52532,,watch-proc,1,47.0
+57,17:08:54,split-proc,48332 49324,48332 49324,0,LEAKING,6,program,process,49324 48332,,watch-proc,1,46.9
+58,17:09:41,one-each,65480 23040,65480 23040,61296,LEAKING,6,program,both,65480 23040,,one-each,1,47.1
+59,17:09:54,own-proc,67512,67512,0,healthy,0,hoarder,process,67512,,own-proc,1,13.4
+60,17:10:08,own-mixed,40748,40748,54808,healthy,0,hoarder,both,40748,,own-mixed,1,13.6
+61,17:10:16,none,,,0,healthy,0,none,,,,none,1,7.9
+62,17:10:37,slow-watch,68400,68400,58432,LEAKING,6,slow,process,,,slow-watch,1,21.4
+63,17:10:45,none,,,0,healthy,0,none,,,,none,1,7.9
+64,17:10:53,none,,,43364,healthy,0,none,,,,none,1,8.0
+65,17:11:36,half-slow,16692,16692,0,LEAKING,6,program,process,16692,,watch-proc,1,43.5
+66,17:11:50,innocent-parent,57732,57732,42484,healthy,0,unclear,pile,,57732 2208 37664 2084 2336 1548 19584 1916,"pile, unnamed",1,13.2
+67,17:13:39,one-each,57052 20472,57052 20472,0,LEAKING,6,program,both,57052 20472,,one-each,1,108.9
+68,17:14:22,watch-side,54888,54888,43500,LEAKING,6,program,thread,54888,,watch-thread,1,43.7
+69,17:16:59,watch-side,33036,33036,0,LEAKING,6,program,thread,33036,,watch-thread,1,43.6
+70,17:17:07,none,,,61248,healthy,0,none,,,,none,1,8.0
+71,17:17:51,watch-proc,29476,29476,0,LEAKING,6,program,process,29476,,watch-proc,1,43.7
+72,17:18:38,slow-beside,15640 62260,62260,64308,LEAKING,6,program,process,62260,,watch-proc,1,47.1
+73,17:18:46,none,,,0,healthy,0,none,,,,none,1,7.9
+74,17:19:29,watch-side,59416,59416,56532,LEAKING,6,program,thread,59416,,watch-thread,1,43.5
+75,17:19:42,own-mixed,52868,52868,0,healthy,0,hoarder,both,52868,,own-mixed,1,13.1
+76,17:19:55,own-mixed,64832,64832,64640,healthy,0,hoarder,both,64832,,own-mixed,1,13.3
+77,17:20:39,flock-beside,62736 62680,62680,0,LEAKING,6,program,process,62680,,watch-proc,1,43.8
+78,17:21:23,flock-beside,59156 60384,60384,67052,LEAKING,6,program,process,60384,,watch-proc,1,43.8
+79,17:22:10,split-thread,48736 52576,48736 52576,0,LEAKING,6,program,thread,48736 52576,,watch-thread,1,47.0
+80,17:22:24,own-proc,56012,56012,51024,healthy,0,hoarder,process,56012,,own-proc,1,13.5
+81,17:23:11,late-beside,64928 58620,58620,0,LEAKING,6,program,process,58620,,watch-proc,1,47.0
+82,17:23:32,slow-watch,49880,49880,58112,LEAKING,6,slow,process,,,slow-watch,1,21.5
+83,17:24:16,watch-side,53880,53880,0,LEAKING,6,program,thread,53880,,watch-thread,1,43.5
+84,17:25:03,late-beside,56152 49420,49420,41904,LEAKING,6,program,process,49420,,watch-proc,1,47.0
+85,17:25:46,watch-proc,55248,55248,0,LEAKING,6,program,process,55248,,watch-proc,1,43.7
+86,17:26:30,half-slow,58780,58780,64624,LEAKING,6,program,process,58780,,watch-proc,1,43.7
+87,17:27:17,split-thread,57168 20612,57168 20612,0,LEAKING,6,program,thread,57168 20612,,watch-thread,1,46.9
+88,17:28:00,watch-thread,46176,46176,30524,LEAKING,6,program,thread,46176,,watch-thread,1,43.6
+89,17:28:27,slow-beside,69136 57408,57408,0,LEAKING,6,unclear,process,,,unclear/process,0,26.6
+90,17:29:14,late-beside,42668 39596,39596,23180,LEAKING,6,program,process,39596,,watch-proc,1,47.2
+91,17:32:02,split-thread,21656 52796,21656 52796,0,LEAKING,6,program,thread,52796 21656,,watch-thread,1,46.9
+92,17:33:05,split-thread,46156 67772,46156 67772,56908,LEAKING,6,program,thread,46156 67772,,watch-thread,1,63.4
+93,17:34:06,slow-beside,19296 59264,59264,0,LEAKING,6,program,process,59264,,watch-proc,1,60.7
+94,17:34:27,slow-watch,63728,63728,17780,LEAKING,6,slow,process,,,slow-watch,1,21.2
+95,17:35:14,split-proc,55236 9292,55236 9292,0,LEAKING,6,program,process,9292 55236,,watch-proc,1,46.8
+96,17:35:58,watch-proc,54876,54876,50712,LEAKING,6,program,process,54876,,watch-proc,1,43.6
+97,17:36:41,watch-proc,55524,55524,0,LEAKING,6,program,process,55524,,watch-proc,1,43.6
+98,17:37:28,split-proc,58992 10064,58992 10064,67292,LEAKING,6,program,process,10064 58992,,watch-proc,1,46.9
+99,17:38:12,watch-thread,43456,43456,0,LEAKING,6,program,thread,43456,,watch-thread,1,43.4
+100,17:38:55,watch-side,63724,63724,63764,LEAKING,6,program,thread,63724,,watch-thread,1,43.4
+101,17:39:03,none,,,0,healthy,0,none,,,,none,1,7.9
+102,17:39:47,watch-proc,17232,17232,12784,LEAKING,6,program,process,17232,,watch-proc,1,43.4
+103,17:42:02,flock-beside,56580 62264,62264,0,LEAKING,6,program,process,62264,,watch-proc,1,135.7
+104,17:42:46,flock-beside,64448 35140,35140,46840,LEAKING,6,program,process,35140,,watch-proc,1,43.6
+105,17:43:29,flock-beside,44480 56488,56488,0,LEAKING,6,program,process,56488,,watch-proc,1,43.5
+106,17:44:13,watch-thread,33928,33928,56872,LEAKING,6,program,thread,33928,,watch-thread,1,43.4
+107,17:47:02,split-proc,54664 59788,54664 59788,0,LEAKING,6,program,process,59788 54664,,watch-proc,1,47.1
+108,17:47:10,none,,,54796,healthy,0,none,,,,none,1,8.0
+109,17:47:57,slow-beside,62672 64184,64184,0,LEAKING,6,program,process,64184,,watch-proc,1,47.0
+110,17:48:11,own-proc,56180,56180,62608,healthy,0,hoarder,process,56180,,own-proc,1,13.8
+111,17:48:24,own-proc,58372,58372,0,healthy,0,hoarder,process,58372,,own-proc,1,13.4
+112,17:49:09,half-slow,62972,62972,34072,LEAKING,6,program,process,62972,,watch-proc,1,44.8
+113,17:49:56,split-thread,19060 49568,19060 49568,0,LEAKING,6,program,thread,49568 19060,,watch-thread,1,47.4
+114,17:50:44,slow-beside,43252 63404,63404,48732,LEAKING,6,program,process,63404,,watch-proc,1,47.5
+115,17:51:27,half-slow,35440,35440,0,LEAKING,6,program,process,35440,,watch-proc,1,43.4
+116,17:51:48,slow-watch,67764,67764,17696,LEAKING,6,slow,process,,,slow-watch,1,21.2
+117,17:52:35,split-thread,13780 65904,13780 65904,0,LEAKING,6,program,thread,65904 13780,,watch-thread,1,46.7
+118,17:53:19,watch-side,46912,46912,47848,LEAKING,6,program,thread,46912,,watch-thread,1,43.6
+119,17:54:06,split-proc,33884 43168,33884 43168,0,LEAKING,6,program,process,33884 43168,,watch-proc,1,47.0
+120,17:54:14,none,,,65656,healthy,0,none,,,,none,1,8.0
+121,17:54:27,own-proc,66856,66856,0,healthy,0,hoarder,process,66856,,own-proc,1,13.5
+122,17:54:41,own-thread,9408,9408,33936,healthy,0,hoarder,thread,9408,,own-thread,1,13.6
+123,17:54:54,innocent-parent,40676,40676,0,healthy,0,unclear,pile,,40676 2208 2084 2336 1548 19584 1916 4,"pile, unnamed",1,13.6
+124,17:55:16,slow-watch,68704,68704,56580,LEAKING,6,slow,process,,,slow-watch,1,21.4
+125,17:55:59,watch-thread,59016,59016,0,LEAKING,6,program,thread,59016,,watch-thread,1,43.5
+126,17:56:43,watch-proc,62724,62724,28440,LEAKING,6,program,process,62724,,watch-proc,1,43.6
+127,17:56:56,own-thread,62252,62252,0,healthy,0,hoarder,thread,62252,,own-thread,1,12.9
+128,17:57:09,own-mixed,46520,46520,42672,healthy,0,hoarder,both,46520,,own-mixed,1,13.1
+129,17:57:52,flock-beside,63336 60980,60980,0,LEAKING,6,program,process,60980,,watch-proc,1,43.5
+130,17:58:06,own-mixed,62864,62864,33164,healthy,0,hoarder,both,62864,,own-mixed,1,13.5
+131,17:58:49,watch-proc,42816,42816,0,LEAKING,6,program,process,42816,,watch-proc,1,43.5
+132,17:58:57,none,,,43680,healthy,0,none,,,,none,1,7.9
+133,17:59:41,watch-proc,66076,66076,0,LEAKING,6,program,process,66076,,watch-proc,1,43.5
+134,18:01:29,own-proc,54164,54164,63788,healthy,0,hoarder,process,54164,,own-proc,1,14.0
+135,18:02:17,late-beside,4120 58764,58764,0,LEAKING,6,program,process,58764,,watch-proc,1,48.0
+136,18:02:32,innocent-parent,54472,54472,40752,healthy,0,unclear,pile,,54472 2208 19584 2084 2336 1548 1916 4,"pile, unnamed",1,15.1
+137,18:02:48,innocent-parent,48260,48260,0,healthy,0,unclear,pile,,48260 19584 2208 2084 2336 1548 1916 4,"pile, unnamed",1,15.8
+138,18:04:40,split-thread,43068 65308,43068 65308,64448,LEAKING,6,program,thread,65308 43068,,watch-thread,1,112.1
+139,18:04:54,own-proc,54096,54096,0,healthy,0,hoarder,process,54096,,own-proc,1,14.0
+140,18:05:42,late-beside,9152 45080,45080,31184,LEAKING,6,program,process,45080,,watch-proc,1,48.1
+141,18:06:43,split-proc,61764 58740,61764 58740,0,LEAKING,6,program,process,58740 61764,,watch-proc,1,61.1
+142,18:06:57,own-proc,33036,33036,48936,healthy,0,hoarder,process,33036,,own-proc,1,13.5
+143,18:07:10,own-mixed,60008,60008,0,healthy,0,hoarder,both,60008,,own-mixed,1,13.6
+144,18:07:59,one-each,63916 21408,63916 21408,69428,LEAKING,6,program,both,63916 21408,,one-each,1,49.0
+145,18:08:48,slow-beside,59956 53864,53864,0,LEAKING,6,program,process,53864,,watch-proc,1,48.5
+146,18:09:02,own-thread,32584,32584,34080,healthy,0,hoarder,thread,32584,,own-thread,1,14.2
+147,18:09:17,own-mixed,58248,58248,0,healthy,0,hoarder,both,58248,,own-mixed,1,15.5
+148,18:10:02,watch-proc,49440,49440,61120,LEAKING,6,program,process,49440,,watch-proc,1,44.9
+149,18:10:25,slow-watch,52916,52916,0,LEAKING,6,slow,process,,,slow-watch,1,22.2
+150,18:11:09,watch-thread,67104,67104,55504,LEAKING,6,program,thread,67104,,watch-thread,1,44.8
+151,18:11:58,split-thread,44052 8888,44052 8888,0,LEAKING,6,program,thread,44052 8888,,watch-thread,1,48.4
+152,18:12:20,slow-watch,55692,55692,57604,LEAKING,6,slow,process,,,slow-watch,1,22.2
+153,18:12:34,innocent-parent,26144,26144,0,healthy,0,unclear,pile,,26144 2208 19584 2084 2336 1548 1916 4,"pile, unnamed",1,14.2
+154,18:12:48,own-thread,58540,58540,56120,healthy,0,hoarder,thread,58540,,own-thread,1,14.2
+155,18:13:36,late-beside,3276 47700,47700,0,LEAKING,6,program,process,47700,,watch-proc,1,47.8
+156,18:13:50,own-proc,65708,65708,57996,healthy,0,hoarder,process,65708,,own-proc,1,13.8
+157,18:14:04,own-mixed,41504,41504,0,healthy,0,hoarder,both,41504,,own-mixed,1,13.8
+158,18:17:02,one-each,56824 41844,56824 41844,53788,LEAKING,6,program,both,56824 41844,,one-each,1,47.4
+159,18:19:07,half-slow,64372,64372,0,LEAKING,6,unclear,process,,,unclear/process,0,125.3
+160,18:19:21,own-thread,55632,55632,5804,healthy,0,hoarder,thread,55632,,own-thread,1,13.4
+161,18:20:06,watch-thread,68796,68796,0,LEAKING,6,program,thread,68796,,watch-thread,1,44.8
+162,18:21:09,slow-beside,60652 10876,10876,21088,LEAKING,6,program,process,10876,,watch-proc,1,63.1
+163,18:21:17,none,,,0,healthy,0,none,,,,none,1,7.9
+164,18:22:00,half-slow,68772,68772,51776,LEAKING,6,program,process,68772,,watch-proc,1,43.5
+165,18:22:14,own-thread,59640,59640,0,healthy,0,hoarder,thread,59640,,own-thread,1,13.5
+166,18:22:57,watch-side,25892,25892,18476,LEAKING,6,program,thread,25892,,watch-thread,1,43.6
+167,18:23:11,own-thread,43708,43708,0,healthy,0,hoarder,thread,43708,,own-thread,1,13.5
+168,18:23:58,split-proc,42996 50512,42996 50512,40704,LEAKING,6,program,process,50512 42996,,watch-proc,1,46.9
+169,18:24:41,watch-thread,68392,68392,0,LEAKING,6,program,thread,68392,,watch-thread,1,43.6
+170,18:24:57,innocent-parent,57264,57264,60340,healthy,0,unclear,pile,,57264 2208 19584 2084 2336 1548 1916 4,"pile, unnamed",1,15.4
+171,18:25:40,watch-thread,41988,41988,0,LEAKING,6,program,thread,41988,,watch-thread,1,43.6
+172,18:26:42,slow-beside,21396 65548,65548,56216,LEAKING,6,program,process,65548,,watch-proc,1,61.2
+173,18:27:26,watch-thread,60924,60924,0,LEAKING,6,program,thread,60924,,watch-thread,1,44.8
+174,18:27:48,slow-watch,19312,19312,54864,LEAKING,6,slow,process,,,slow-watch,1,22.0
+175,18:28:37,late-beside,56432 68824,68824,0,LEAKING,6,program,process,68824,,watch-proc,1,48.3
+176,18:28:59,slow-watch,62748,62748,1152,LEAKING,6,slow,process,,,slow-watch,1,21.9
+177,18:29:13,own-mixed,33268,33268,0,healthy,0,hoarder,both,33268,,own-mixed,1,14.6
+178,18:31:33,innocent-parent,65316,65316,68508,healthy,0,unclear,pile,,65316 2208 19584 2336 2084 1548 1916 4,"pile, unnamed",1,17.3
+179,18:32:20,split-proc,58484 64216,58484 64216,0,LEAKING,6,program,process,64216 58484,,watch-proc,1,47.3
+180,18:33:23,slow-beside,46220 62708,62708,62948,LEAKING,6,program,process,62708,,watch-proc,1,63.4
+181,18:34:11,one-each,58624 33268,58624 33268,0,LEAKING,6,program,both,58624 33268,,one-each,1,47.2
+182,18:35:29,split-thread,68904 66188,68904 66188,55532,LEAKING,6,program,thread,68904 66188,,watch-thread,1,78.5
+183,18:35:37,none,,,0,healthy,0,none,,,,none,1,7.9
+184,18:36:28,one-each,58364 46944,58364 46944,67028,LEAKING,6,program,both,58364 46944,,one-each,1,51.0
+185,18:37:32,split-proc,57132 65580,57132 65580,0,LEAKING,6,program,process,65580 57132,,watch-proc,1,64.4
+186,18:38:20,one-each,57504 64520,57504 64520,66028,LEAKING,6,program,both,64520 57504,,one-each,1,48.0
+187,18:39:22,flock-beside,50132 56800,56800,0,LEAKING,6,program,process,56800,,watch-proc,1,61.6
+188,18:40:07,flock-beside,57292 36752,36752,34392,LEAKING,6,program,process,36752,,watch-proc,1,44.7
+189,18:40:21,own-proc,59664,59664,0,healthy,0,hoarder,process,59664,,own-proc,1,14.3
+190,18:41:05,watch-proc,68408,68408,68372,LEAKING,6,program,process,68408,,watch-proc,1,44.6
+191,18:41:19,innocent-parent,68244,68244,0,healthy,0,unclear,pile,,68244 2208 2084 19584 2336 1548 1916 4,"pile, unnamed",1,13.8
+192,18:41:33,own-proc,62088,62088,60844,healthy,0,hoarder,process,62088,,own-proc,1,14.0
