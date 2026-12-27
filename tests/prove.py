@@ -433,7 +433,7 @@ def cmd_blind(a):
             got, named, correct = score(cond, ids, j)
             answer = ANSWER.get(got, "%s/%s" % got)
             w.writerow([i, time.strftime("%H:%M:%S"), cond, " ".join(map(str, ids)), " ".join(map(str, guilty(cond, ids))), by_ids[0] if by else 0, j["test"], j["held"], j["kind"], j["how"],
-                        " ".join(map(str, named)), len(j.get("maybe", [])), answer, int(correct), "%.1f" % (time.time() - t0)])
+                        " ".join(map(str, named)), " ".join(str(m["pid"]) for m in j.get("maybe", [])[:8]), answer, int(correct), "%.1f" % (time.time() - t0)])
             f.flush()
             if not correct:
                 with open(os.path.join(a.out, "blind-wrong-said.txt"), "a", encoding="utf-8") as g:

@@ -158,7 +158,7 @@ It will not rip the dead programs away, and nothing can do that safely for a dri
 - Windows hides from a normal user which dead program a claim is on. So a holder is found by what it gains during the test. For a pile that is already there and not growing, the answer is a best fit, and it says so.
 - The doctor calls a PC healthy when 30 of 30 test programs are thrown away. A leak that keeps 1 in 10 gets past that 1 time in 24, and one that keeps 1 in 20 about 1 time in 5. `check -n 200` finds those, too.
 - An innocent program that keeps many programs is told apart when it started them itself. If a helper starts them for it, and that goes on during the test, it can be named next to the guilty one.
-- Windows does not show every dead thread. A program that keeps a fixed number of the newest hidden ones looks like a driver, unless old dead programs go away during the test.
+- Windows does not show every dead thread. A program that keeps a fixed number of the newest hidden ones looks like a driver, unless three or more old dead programs go away during the test.
 - If several programs hold unequal shares of everything that starts, it may name the biggest one first. Fix that one and run it again.
 - Holding a closed program for more than 15 seconds counts as a leak. So a program that is slower than that gets named, too.
 - When many other programs start and end every second, it often says that it cannot tell. With that much going on luck could decide, so it names nobody. Try again when the PC is calmer.

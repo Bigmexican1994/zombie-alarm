@@ -216,6 +216,8 @@ def one(rng, holders, guilty, what="programs"):
     named, kept = {p for _, p, _ in r["holders"]}, {i for u in pc.held.values() for i, t in u if t == FOREVER}
     want = {pc.guilty[i] for i in guilty if i in kept}  # one that keeps 1 in 20 may have kept none this time
     blamed = bool(named - (set(pc.guilty) if r["kind"] == "slow" else want))        # who let go of them all is innocent, too
+    if r["kind"] in ("slow", "none") and (what in ("nothing", "bare threads") or not holders):
+        return "WRONG", blamed                          # everything stays for good, and it said that all is well
     if "driver" in guilty or r["kind"] == "driver":
         return ("right" if "driver" in guilty and r["kind"] == "driver" else "WRONG" if named or "driver" not in guilty else "no name"), blamed
     if r["kind"] in ("slow", "none") and what == "hidden threads" and kept:

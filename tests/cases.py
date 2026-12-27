@@ -124,20 +124,20 @@ def pile(n, parent, claims, running, strays=0):
     return [h["pid"] for h in hs], code, out.getvalue()
 
 
-def alarm(reads, still, pile=(), piles=((), 0), some=0, off=0):
+def alarm(reads, still, pile=(), piles=((), 0), some=0, off=0, says=None):
     """The scheduled alarm. reads: what the 3 second test says, time after time. still: is any of the first six still held?
-    pile: the old dead programs on the books. piles: who keeps them, on the second look. some: how many of six an "unsure" test still sees. off: how many more dead programs are off limits. Returns (exit code, did it open a box, what it wrote in the log)."""
+    pile: the old dead programs on the books. piles: who keeps them, on the second look. some: how many of six an "unsure" test still sees. off: how many more dead programs are off limits. says: what the closer look finds. Returns (exit code, did it open a box, what it wrote in the log, the boxes)."""
     kids, boxes, log, looked, reads, again = [(1, 1)] * 6, [], [], [], list(reads), []
     z.leak_test = lambda n=6, wait=3.0, keep=None: (reads[0], [(1, 2)] * {"LEAKING": 6, "unsure": some, "healthy": 0}[reads.pop(0)], list(kids), "")
     z._held = lambda k: ([(1, 2)] if still else [], 0)
-    z.diagnose = lambda earlier=(): looked.append(1) or {"kind": "unclear", "how": "process", "holders": [], "shared": False, "few": True, "why": "6 stayed"}
+    z.diagnose = lambda earlier=(): looked.append(1) or says or {"kind": "unclear", "how": "process", "holders": [], "shared": False, "few": True, "why": "6 stayed"}
     z.dead_pile = lambda: (list(pile), list(range(off)), {}, 0)
     z.piles = lambda dead, floor=100: ([], len(dead) if piles[0] else 0, []) if again.append(1) or len(again) == 1 else (list(piles[0]), piles[1], [])
     z._box = lambda title, text, seconds=0: boxes.append(text)
     z.time = type("Clock", (), {"time": staticmethod(lambda: 1e9), "sleep": staticmethod(lambda s: None), "strftime": staticmethod(lambda *a: "")})
     with tempfile.TemporaryDirectory() as home:
         code = z._alarm_look(type("Args", (), {"quiet_hours": 12}), home, log.append)
-    return code, bool(boxes), log
+    return code, bool(boxes), log, boxes
 
 
 def main():
@@ -170,9 +170,32 @@ def main():
     r = z.diagnose(earlier=first)
     check("Windows will not say what became of one of the first six: that is not healthy", r["kind"] == "unsure", r)
     real_diagnose, z.diagnose = z.diagnose, lambda earlier=(): {"kind": "none", "holders": [], "shared": False}
-    got = s.one(random.Random(3), [(1.0, F, 0)], [], "hidden threads")
+    got = [s.one(random.Random(3), *how)[0] for how in (([(1.0, F, 0)], [], "hidden threads"), ([], [], "programs"), ([], ["driver"], "nothing"), ([], ["driver"], "bare threads"))]
     z.diagnose = real_diagnose
-    check("simulate.py does not call an all clear right when somebody keeps hidden threads", got[0] == "WRONG", got)
+    check("simulate.py does not call an all clear right when somebody keeps hidden threads, when nobody can see the holder, or when it is a driver", got == ["WRONG"] * 4, got)
+
+    def shy(pids, rest=None):
+        raise OSError("Windows would not say")
+    got = []
+    for seed in range(6):
+        pc = s.FakePC(random.Random(seed), [(1.0, F, 0)], "threads")
+        pc.plug()
+        z.kept_threads, first = shy, pc.spawn(6)
+        pc.sleep(3)
+        try:
+            got.append(z.diagnose(earlier=first)["kind"])
+        except OSError:
+            got.append("crashed")
+    check("Windows will not say how many claims there are on the threads: that is no reason to blame a driver", got == ["unclear"] * 6, got)
+    got = []
+    for seed in (2, 14, 173):
+        pc = s.FakePC(random.Random("quarter %d" % seed), [(1.0, 14, 0.27)])
+        pc.plug()
+        first = pc.spawn(6)
+        pc.sleep(3)
+        r = z.diagnose(earlier=first)
+        got.append(bool(r["holders"]) and r["left"] < z.ENOUGH * r["started"])
+    check("fewer than a quarter stayed: nobody is named, after the extra batch of 80 neither", not any(got), got.count(True))
     got = [ask(s.FakePC(r, [], "bare threads")) for r in many]
     check("a driver keeps their threads, with no handle on any of them: it is found, and no program is blamed", sum(a[0] == "driver" for a in got) >= 38 and not any(a[1] for a in got), got)
     got = {ask(KeepsTheFirst12(r, [(1.0, 8, 0)]), 12)[0] for r in many}
@@ -312,6 +335,9 @@ def main():
     got = alarm(["unsure", "healthy"], False, some=2)
     check("the alarm: they were only slow to go. It stays quiet", got[1] is False, got)
     old = [{"pid": 9000 + 4 * i, "parent": 50, "held_by": "program", "born": 5} for i in range(1200)]
+    two = {"kind": "program", "how": "process", "holders": [(60, 50, "p50.exe"), (60, 60, "p60.exe")], "shared": True, "few": False, "left": 60, "why": ""}
+    got = alarm(["LEAKING", "LEAKING"], True, says=two)
+    check("the alarm: two programs hold them together. It does not say that closing one of them is enough", got[:2] == (1, True) and "All of them have to be closed" in "".join(got[3]) and "frees them" not in "".join(got[3]), got)
     got = alarm(["healthy"], False, old, ([{"pid": 50, "name": "p50.exe", "count": 1200, "how": "process", "rivals": []}], 0))
     check("the alarm: only the second look shows whose pile it is. It says so", got[:2] == (1, True) and "p50.exe" in "".join(got[2]), got)
     got = alarm(["healthy"], False, old, ([{"pid": 50, "name": "p50.exe", "count": 1200, "how": "process", "rivals": ["p60.exe [60]"]}], 0))
@@ -331,8 +357,37 @@ def main():
     got = [z._held([(9000, 123)])]
     z._times = lambda h: (123, 0)
     got += [z._held([(9000, 123)]), z._held([(9000, 124)])]
+    z._handles = lambda h: None
+    silent = z._held([(9000, 123)])
     z.k32, z._times, z._handles, z.live = k32, times, handles, real["live"]
     check("Windows opens a test program and will not say when it was born: that is refused, not gone", got == [([], 1), ([(9000, 2)], 0), ([], 0)], got)
+    check("Windows will not say how many handles are on a test program: that is refused, too", silent == ([], 1), silent)
+    books, z._books = z._books, lambda look=None: ({9000: [1, None]}, [])
+    try:
+        got = z.kept_threads({9000})
+    except OSError:
+        got = "refused"
+    z._books = books
+    check("and the same for the claims on its threads", got == "refused", got)
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        z.say_test("unsure", [], [(9000, 1)] * 6, 6, 3.0, "Windows would not say what became of 6 of them")
+        z.say_test("healthy", [], [(9000, 1)] * 6, 6, 3.0, "")
+    check("six that Windows will not talk about were not thrown away", "0 thrown away, 6 not known" in said.getvalue() and "6 thrown away  ->  healthy" in said.getvalue(), said.getvalue())
+    said, z._held, z.fingerprint, finger = io.StringIO(), lambda kids: ([], len(kids)), lambda *a, **k: None, z.fingerprint
+    z.leak_test = lambda n=6, wait=3.0, keep=None: ("LEAKING" if keep is not None else "healthy", [(1, 2)] * 6 if keep is not None else [], [(1, 1)] * 6, "")
+    z.diagnose = lambda keep=None, earlier=(), again=True: {"kind": "program", "holders": [(60, os.getpid(), "python.exe")], "kids": [(2, 1)] * 60}
+    z.time = type("Clock", (), {"sleep": staticmethod(lambda n: None), "time": staticmethod(lambda: 1e9)})
+    with contextlib.redirect_stdout(said):
+        got = z.cmd_selftest()
+    z.fingerprint = finger
+    for n, f in real.items():
+        setattr(z, n, f)
+    check("the selftest does not pass when Windows will not say what became of its programs", got == 1 and "would not say what became of 66" in said.getvalue(), said.getvalue())
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        z.say_hoarders([{"pid": 50, "name": "p50.exe", "count": 1200, "how": "process", "rivals": []}])
+    check("a pile that stays after the likely holder is closed: that does not prove it innocent", "or somebody else holds them as well" in said.getvalue(), said.getvalue())
     said = io.StringIO()
     with contextlib.redirect_stdout(said):
         got = z.say_pile([], [], 0, [], 1200), z.say_pile([], [], 0, [], 40)

@@ -203,11 +203,11 @@ def _held(kids):
             continue
         h = k32.OpenProcess(LIMITED, False, pid)
         if h:
-            now = _times(h)[0]
-            if not now or not born:
-                refused.append((pid, born))             # it is there, and Windows will not say since when. So nobody knows whether it is ours
+            now, n = _times(h)[0], _handles(h)
+            if not now or not born or now == born and n is None:
+                refused.append((pid, born))             # it is there, and Windows will not say since when, or how many hold it. So nobody knows
             elif now == born:
-                out.append((pid, _handles(h)))
+                out.append((pid, n))
             k32.CloseHandle(h)
         elif ctypes.get_last_error() != 87:             # 87 = no such program: it is gone, as it should be
             refused.append((pid, born))
@@ -236,7 +236,7 @@ def _books(look=None):
     """Ask about every id that no running program and no running thread has. What still answers is dead,
     and somebody keeps it. The list of ids has no end mark, so the search only stops after a long
     stretch with nothing in it. look(handle, id) is called for each dead PROGRAM.
-    Returns ({program id: [dead threads of it that are kept, claims on those]}, ids that are off limits)."""
+    Returns ({program id: [dead threads of it that are kept, claims on those, or None when Windows would not say]}, ids that are off limits)."""
     programs, threads = live(), live_threads()          # programs and threads get their ids from one list
     kept, denied, i, end = {}, [], 8, max(max(programs), max(threads)) + REACH
     while i < end:
@@ -246,7 +246,8 @@ def _books(look=None):
             if h:                                       # a dead THREAD that somebody keeps holds its program too
                 row = kept.setdefault(k32.GetProcessIdOfThread(h), [0, 0])
                 row[0] += 1
-                row[1] += max(0, (_handles(h) or 1) - 1)
+                n = _handles(h)
+                row[1] = None if n is None or row[1] is None else row[1] + max(0, n - 1)       # None: Windows would not say
                 k32.CloseHandle(h)
             elif look:
                 h = k32.OpenProcess(LIMITED, False, i)
@@ -269,17 +270,26 @@ def kept_threads(pids, rest=None):
     """{program id: [threads still on the books, claims on those threads]} for these dead programs.
     ALL their threads count, not only the first: one kept side thread is enough to keep a program.
     rest: a list that gets every OTHER dead program on this PC, as (when it was born, claims on it, claims on
-    its threads, who started it), or (None, 0, 0, 0) for one that is off limits."""
+    its threads, who started it), or (None, 0, 0, 0) for one that is off limits.
+    Raises OSError when Windows will not say how many claims there are on one of these. That is not the same as none."""
     others = {}
 
     def look(h, pid):
         born, died = _times(h)
         if died and pid not in pids:
-            others[pid] = (born / 1e7 - EPOCH, max(0, (_handles(h) or 1) - 1), _parent(h))
+            others[pid] = (born / 1e7 - EPOCH, _handles(h), _parent(h))
     kept, denied = _books(look if rest is not None else None)
+    if any(row[1] is None for p, row in kept.items() if p in pids):
+        raise OSError("Windows would not say how many claims there are on a thread")
     if rest is not None:
-        rest += [(born, n, kept[p][1] if p in kept else 0, up) for p, (born, n, up) in others.items()] + [(None, 0, 0, 0)] * len(denied)
+        for p, (born, n, up) in others.items():
+            t = kept[p][1] if p in kept else 0
+            rest.append((None, 0, 0, 0) if n is None or t is None else (born, max(0, n - 1), t, up))
+        rest += [(None, 0, 0, 0)] * len(denied)
     return {p: row for p, row in kept.items() if p in pids}
+
+
+NOT_SAID = "Windows would not say what became of %d of them"
 
 
 def leak_test(n=6, wait=3.0, keep=None):
@@ -290,7 +300,7 @@ def leak_test(n=6, wait=3.0, keep=None):
     if len(kids) < n:
         return "unsure", held, kids, "a test program was started and did not finish. Something is holding programs up"
     if refused:
-        return "unsure", held, kids, "Windows would not say what became of %d of them" % refused
+        return "unsure", held, kids, NOT_SAID % refused
     if held and len(held) < n:
         return "unsure", held, kids, "some stayed and some went"
     return ("LEAKING" if held else "healthy"), held, kids, ""
@@ -312,8 +322,9 @@ def sure_test(n, wait):
 
 
 def say_test(word, held, kids, n, wait, why):
-    print("%s  started %d tiny programs, let them exit, waited %.0f s: %d still held, %d thrown away  ->  %s%s" % (
-        time.strftime("%H:%M:%S"), n, wait, len(held), max(0, len(kids) - len(held)), word, (" (%s)" % why) if why else ""))
+    unknown = next((r for r in range(1, len(kids) + 1) if why == NOT_SAID % r), 0)
+    print("%s  started %d tiny programs, let them exit, waited %.0f s: %d still held, %d thrown away%s  ->  %s%s" % (
+        time.strftime("%H:%M:%S"), n, wait, len(held), max(0, len(kids) - len(held) - unknown), ", %d not known" % unknown if unknown else "", word, (" (%s)" % why) if why else ""))
 
 
 # ----------------------------------------------------------------------------- the pile
@@ -337,7 +348,7 @@ def dead_pile():
     t = time.time()
     settled = [d for d in dead if not (d["died"] and t - d["died"] < 5)]
     for d in settled:
-        d["held_by"] = "program" if d["handles"] != 1 else ("thread" if kept.get(d["pid"], (0, 0))[1] else "loose")
+        d["held_by"] = "program" if d["handles"] != 1 else ("thread" if kept.get(d["pid"], (0, 0))[1] != 0 else "loose")
     return settled, denied, b, len(dead) - len(settled)
 
 
@@ -660,6 +671,13 @@ def diagnose(keep=None, earlier=(), again=True):
                 return res
             time.sleep(1.0)
 
+    def few(left):
+        """Did so few of them stay that an innocent program can fit by luck? Then nobody is named."""
+        if left >= ENOUGH * len(kids):
+            return False
+        res.update(kind="unclear", few=True, holders=[], why="only %d of %d stayed. That is a leak, but too few to tell a holder from somebody who opened a few handles by chance" % (left, len(kids)))
+        return True
+
     def quiet(fresh):
         """Did hardly any other program come or go since the first look? Then luck had little to work with."""
         i = TABLE.get(how, 0)
@@ -669,12 +687,17 @@ def diagnose(keep=None, earlier=(), again=True):
         """Count everything once: who has how many claims, how many there really are on every test program so
         far, on the new ones and on those of this closer look, and how many other programs came along."""
         nonlocal blind
-        new, ours, every, tables = {k[0] for k in batch}, {k[0] for k in kids}, {k[0] for k in list(earlier) + kids}, None
+        dim, new, ours, every, tables = False, {k[0] for k in batch}, {k[0] for k in kids}, {k[0] for k in list(earlier) + kids}, None
 
         def count():
+            nonlocal blind, dim
             now, _refused = _held(list(earlier) + kids)
             rest = []
-            return now, kept_threads(every, rest), rest
+            try:
+                return now, kept_threads(every, rest), rest
+            except OSError:                             # then nobody can say that no program has a claim on them
+                blind = dim = True
+                return now, {}, []
 
         def sums(rows):
             a, b = sum(r[1] for r in rows), sum(r[2] for r in rows)
@@ -696,7 +719,7 @@ def diagnose(keep=None, earlier=(), again=True):
                 own.setdefault(p, {"dead": [], "running": 0})["dead"].append((n, t, time.time() - born < SETTLE + 1))
         least, most = ([f(x) for x in zip(_on(*early[:2]), _on(now, kept))] for f in (min, max))
         fresh, mine = [(p, hc) for p, hc in now if p in new], [(p, hc) for p, hc in now if p in ours]
-        total = thread_objects()                        # threads that are dead and kept, less the ones seen on the test programs
+        total = None if dim else thread_objects()       # threads that are dead and kept, less the ones seen on the test programs
         unseen = None if total is None else total - len(live_threads()) - sum(row[0] for row in kept.values())
         looks.append({"at": time.time(), "claims": tables, "unseen": unseen, "new": len(batch), "least": least, "most": most, "all": _on(now, kept), "there": len(now), "fresh": _on(fresh, kept),
                       "mine": _on(mine, kept), "running": len(young), "own": own, "off": sum(1 for r in rest if r[0] is None),
@@ -714,7 +737,7 @@ def diagnose(keep=None, earlier=(), again=True):
             return "a test program was started and did not finish. Something is holding programs up", []
         first = None
         while True:
-            time.sleep(1.0)
+            time.sleep(2.0 if first is None else 1.0)
             still, refused = _held(batch)
             if first is None:
                 first = len(still)
@@ -771,8 +794,7 @@ def diagnose(keep=None, earlier=(), again=True):
             time.sleep(1.0)
         how = look([])
         res.update(left=len(now), how=how, blind=blind)
-        if len(now) < ENOUGH * len(kids):
-            res.update(kind="unclear", few=True, why="only %d of %d stayed. That is a leak, but too few to tell a holder from somebody who opened a few handles by chance" % (len(now), len(kids)))
+        if few(len(now)):
             return res
         hidden = _unseen(looks, len(now)) if how == "reference" else None
         if how == "reference" and hidden is None:
@@ -813,6 +835,8 @@ def diagnose(keep=None, earlier=(), again=True):
                 why, good = once_more(good, slow)
                 if why:
                     return unsure(why)
+                if few(res["left"]):
+                    return res
             if len(good) > 1 and all(len(has) == 1 for has in good):
                 good = [sorted((has[0] for has in good), key=lambda h: abs(h[0] - fresh))[:4]]          # each fits alone: say so
             elif len(good) == 1:
@@ -901,7 +925,7 @@ def say_hoarders(hs):
                 len(h["rivals"]), " has" if len(h["rivals"]) == 1 else "s have", ", ".join(h["rivals"][:20]), " and more" if len(h["rivals"]) > 20 else ""))
     print("   Windows does not show which claim is on which program, so that is the best fit, not proof.")
     print("   The gentle fix: close or restart it, then run  python zombie_alarm.py count  again. If the pile is")
-    print("   gone, that was the one. If it is not, that program is innocent.")
+    print("   gone, that was the one. If it is not, that program is innocent, or somebody else holds them as well.")
 
 
 def say_diagnosis(res):
@@ -1405,6 +1429,7 @@ def _alarm_look(args, home, log):
                         "The PC will get slower the longer it stays on.\n\n"
                         + {"driver": "A DRIVER is holding them, so closing apps will not help.",
                            "program": ("Each of these programs could be the one that holds them, and I could not tell which: %s. Close or restart one, then test again." if one_of
+                                       else "These programs are holding them together: %s. All of them have to be closed or restarted before everything is free again." if res["shared"]
                                        else "A PROGRAM is holding them: %s. Closing or restarting it frees them.") % who,
                            "unclear": "Something is holding them, and I could not tell what."}[kind])
     dead, denied, _now, _fresh = dead_pile()
@@ -1505,8 +1530,9 @@ def cmd_selftest():
         _let_go(p)
     keep.clear()
     time.sleep(1.5)
-    left, _refused = _held(all_kids)
-    step("letting go frees them at once", not left, "%d of %d still held after this script let go" % (len(left), len(all_kids)))
+    left, refused = _held(all_kids)
+    step("letting go frees them at once", not left and not refused, "%d of %d still held after this script let go%s" % (
+        len(left), len(all_kids), ". Windows would not say what became of %d" % refused if refused else ""))
     word, held, _, _why = leak_test(6, 3.0)
     step("and the real test now gives a clear answer", word in ("healthy", "LEAKING"),
          "%s (%d of 6 held). %s" % (word, len(held), "This PC is fine." if word == "healthy" else "That one is REAL: run the doctor."))
