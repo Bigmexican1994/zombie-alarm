@@ -116,11 +116,11 @@ Why an alarm: the fix for a driver leak is often a driver update or a device you
 
 Bugs were planted on purpose, in shuffled order, and the tool had to say what was wrong without being told:
 
-- **321 of 321 blind trials right**, on a real PC and in a virtual machine. With 95% confidence that is at least 99.1%.
-- 16 kinds of planted trouble: leaks by one program, by two at once, by threads, by four broken drivers, and three kinds of innocent program that must not be blamed.
-- It named a program in 230 trials and never an innocent one.
+- **382 of 384 blind trials right**, on a real PC and in a virtual machine. With 95% confidence that is at least 98.4%. The other 2 times it said that it cannot tell, and named nobody.
+- 19 kinds of planted trouble: leaks by one program, by two at once, by threads, by four broken drivers, and innocent programs of several kinds that must not be blamed.
+- It named a program in 272 trials and never an innocent one.
 - **16 of 16 driver line-ups** ended on the guilty driver. If the driver leaves a trace of its own that takes one try. If it leaves none, you go down a short list.
-- **21,000 made up PCs** with 60 restless innocent programs each, to see if luck can fool it. It named the wrong program in at most 1 of 1,000 for any kind of leak.
+- **63,000 made up PCs** with 60 restless innocent programs each, to see if luck can fool it. For any kind of leak it was wrong in at most 0.13%, and an innocent name came up at all, even on a "one of these" list, in at most 0.10%. These PCs are rough on purpose, and there it often says that it cannot tell.
 
 The full numbers, the raw results and what they do **not** show are in [PROOF.md](PROOF.md).
 

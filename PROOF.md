@@ -2,10 +2,10 @@
 
 Does it find the leak, name the right one, and stay quiet on a healthy PC? Bugs were planted on purpose, and the tool was asked what was wrong without being told what was planted, if anything.
 
-- **321 of 321 blind trials right.** With 95% confidence it is right at least **99.1%** of the time under these conditions.
-- It named a program in 230 trials. In 230 of them it named only planted programs, never an innocent one.
+- **382 of 384 blind trials right.** With 95% confidence it is right at least **98.4%** of the time under these conditions.
+- It named a program in 272 trials. In 272 of them it named only planted programs, never an innocent one.
 - **16 of 16 driver line-ups** ended on the guilty driver, with three innocent look-alikes loaded beside it. How fast depends on what the driver leaves behind: see below.
-- Tested file: `zombie_alarm.py`, sha256 `c95bd7a92a8b6face54f11e610e0890bc3be622c558db9db83107a870f1ca72d`. Both machines ran exactly that file.
+- Tested file: `zombie_alarm.py`, sha256 `6d7f33312a53096262e94cf7b63859a99e249f42d7c57aa833e121f316f2460c`. Both machines ran exactly that file.
 - Every single trial is in [tests/results](tests/results).
 
 ## The planted bugs
@@ -23,56 +23,76 @@ A trial only counts as right if the quick test says the right word, the tool the
 | the same, half and half | names it, nobody else | 12 of 12 | 9 of 9 | at least 86.7% |
 | two programs sharing one leak | names both, nobody else | 12 of 12 | 9 of 9 | at least 86.7% |
 | the same, by threads | names both, nobody else | 12 of 12 | 9 of 9 | at least 86.7% |
+| two programs: one keeps the closed programs, the other their threads | names both, nobody else | 12 of 12 | 9 of 9 | at least 86.7% |
 | NOT a leak: held for 10 seconds, then let go | not a leak | 12 of 12 | 9 of 9 | at least 86.7% |
 | most let go after 10 seconds, 4 in 10 kept | names it, nobody else | 12 of 12 | 9 of 9 | at least 86.7% |
-| one lets go late (innocent), another keeps 4 in 10 | names only the second one | 12 of 12 | 9 of 9 | at least 86.7% |
+| one lets go late (innocent), another keeps 4 in 10 | names only the second one | 12 of 12 | 8 of 9 | at least 79.3% |
+| one lets go after 14 seconds (innocent), another keeps all | names only the second one | 12 of 12 | 9 of 9 | at least 86.7% |
+| one starts 20 programs of its own every 20 seconds and keeps them (innocent), another keeps all | names only the second one | 12 of 12 | 9 of 9 | at least 86.7% |
 | children kept by somebody other than their parent | "I cannot prove which", parent not named, real holder on the list | 12 of 12 | 9 of 9 | at least 86.7% |
-| a driver that never gives its claim back | a driver | VM only | 12 of 12 | at least 77.9% |
+| a driver that never gives its claim back | a driver | VM only | 11 of 12 | at least 66.1% |
 | the same, plus the memory the real AMD leak left | a driver | VM only | 12 of 12 | at least 77.9% |
 | the same, plus memory under its own tag | a driver | VM only | 12 of 12 | at least 77.9% |
 | a driver that never closes its handles | a driver | VM only | 12 of 12 | at least 77.9% |
 
 The limits are exact (Clopper-Pearson, one sided), with both machines pooled. 12 right out of 12 does not prove 100%. It proves at least 77.9%.
 
-**Wrong answers:** none.
+**Not right:** 2, both in the virtual machine. Both times it named nobody. They count as misses, because the right answer was there to be found:
 
-**Could it be luck?** Guessing among 10 possible answers would be right 1 time in 10, before even naming the right program. The chance of guessing 321 or more right out of 321 is less than 1 in 10^300.
+- Trial 167: a driver that never gives its claim back. It said that it cannot tell. It only blames a driver when next to nothing else could explain what it saw, and one of those rules stopped it. The log does not say which one.
+- Trial 185: one lets go late (innocent), another keeps 4 in 10. It said that it cannot tell. It names nobody when fewer than 1 in 4 of its test programs stayed, and a program that keeps 4 in 10 by chance stays below that now and then.
 
-**An innocent bystander** ran in 160 of the trials, opening and closing bursts of up to 200 handles at random moments. The tool was right in 160 of those and named the bystander 0 times.
+**Could it be luck?** Guessing among 11 possible answers would be right 1 time in 11, before even naming the right program. The chance of guessing 382 or more right out of 384 is less than 1 in 10^300.
+
+**An innocent bystander** ran in 192 of the trials, opening and closing bursts of up to 200 handles at random moments. The tool was right in 192 of those and named the bystander 0 times.
 
 ## Why some of these bugs are so odd
 
-An earlier version scored 480 of 480 on nine kinds of planted bug, and it still had real holes. A second AI model was asked to break it, twice. It reported 17 problems, and all 17 turned out to be real. Among them: a program that kept only a *side* thread was invisible, so an innocent driver got the blame. Two programs that shared a leak confused it. A program that was only slow to let go was called a leak.
+An earlier version scored 480 of 480 on nine kinds of planted bug, and it still had real holes. A second AI model was asked to break it, over and over, and every problem that it reported was tried out before anything was changed. In nine rounds it reported 70, and nearly all of them turned out to be real. Among them: a program that kept only a *side* thread was invisible, so an innocent driver got the blame. Two programs that shared a leak confused it. A program that was only slow to let go was called a leak. An innocent program that let go after 14 seconds was named next to the real one, every time. So was one that keeps the programs it started itself, now and then. A leak that keeps one in four got past the quick look 1 time in 6.
 
-All 480 tests had passed because none of them asked about those things. So every hole became a planted bug or a check of its own, the tool was fixed, and everything on this page was measured again from zero on the fixed version. The lesson is worth more than the number: a perfect score only covers the questions that were asked.
+All 480 tests had passed because none of them asked about those things. So every hole became a planted bug or a check of its own (`tests/cases.py`), the tool was fixed, and everything on this page was measured again from zero on the fixed version. The lesson is worth more than the number: a perfect score only covers the questions that were asked.
 
 ## Can luck fool it?
 
-While this page was being made, the virtual machine caught one more: by pure luck, an innocent program opened as many handles as the test was looking for, and the search stopped too early. That is too rare to measure with a few hundred real trials. So `tests/simulate.py` runs the real naming code on made up PCs. Each one has 60 innocent programs that open and close handles all the time, some in big bursts. That is meant to be rougher than a normal PC.
+The virtual machine caught one more on its own: by pure luck, an innocent program opened as many handles as the test was looking for, and the search stopped too early. That is too rare to measure with a few hundred real trials. So `tests/simulate.py` runs the real naming code on made up PCs. Each one has 60 innocent programs that open and close handles all the time, some in big bursts. On most of them other programs start and end all the time as well, up to 8 a second, and get grabbed like the test programs. On some, an innocent program keeps the ones it started itself. That is meant to be much rougher than a normal PC, so *no name* comes up a lot more often here than in the trials above.
 
 ```
-3000 made up PCs each                        right   a list  no name   WRONG
-one program holds everything                100.0%     0.0%     0.0%   0.00%
-one keeps 4 in 10, lets the rest go late    100.0%     0.0%     0.0%   0.00%
-one keeps 4 in 10, next to a slow one        99.0%     0.3%     0.7%   0.00%
-two share them, half each                    99.6%     0.0%     0.4%   0.00%
-three share them, a third each               83.6%     0.0%    16.3%   0.10%
-a slow one that lets everything go          100.0%     0.0%     0.0%   0.00%
-a holder that nobody can see                100.0%     0.0%     0.0%   0.03%
-67 seconds. OK
+3000 made up PCs each                        right   a list  no name   WRONG  innocent
+one program holds everything                 81.9%     0.0%    18.1%   0.00%     0.00%
+one holds all their threads                  85.8%     0.0%    14.2%   0.00%     0.00%
+one keeps 4 in 10, lets the rest go late     65.4%     0.0%    34.5%   0.07%     0.07%
+one keeps 4 in 10, next to a slow one        59.8%     0.0%    40.2%   0.00%     0.00%
+one keeps 4 in 10, next to two slow ones     48.1%     0.0%    51.9%   0.00%     0.00%
+one keeps 1 in 4, next to two slow ones      18.2%     0.1%    81.7%   0.03%     0.10%
+one keeps 1 in 5, lets the rest go late       2.7%     0.0%    97.3%   0.00%     0.00%
+one keeps 1 in 10, next to a slow one         0.0%     0.0%   100.0%   0.00%     0.00%
+one keeps 1 in 20, lets the rest go           1.9%     0.0%    98.1%   0.00%     0.00%
+one keeps all, next to a slow one (14 s)     70.4%     0.0%    29.5%   0.03%     0.03%
+two share them, half each                    75.7%     0.0%    24.2%   0.07%     0.00%
+two share their threads, half each           83.2%     0.0%    16.8%   0.00%     0.00%
+three share them, a third each               61.1%     0.0%    38.8%   0.13%     0.00%
+one holds the programs, one their threads    71.9%     0.0%    28.1%   0.00%     0.00%
+one holds the programs AND their threads     75.4%     0.0%    24.6%   0.00%     0.00%
+a slow one that lets everything go          100.0%     0.0%     0.0%   0.00%     0.00%
+a holder that nobody can see                100.0%     0.0%     0.0%   0.00%     0.00%
+threads that Windows will not show          100.0%     0.0%     0.0%   0.00%     0.00%
+the same, 6 in 10 are let go after 8 s      100.0%     0.0%     0.0%   0.00%     0.00%
+a driver, with no handle at all             100.0%     0.0%     0.0%   0.00%     0.00%
+a driver that keeps their threads            99.9%     0.0%     0.1%   0.00%     0.00%
+167 seconds, with the rows side by side. OK
 ```
 
-*A list* means it said that more than one program fits, and the guilty one was on that list. Before this was fixed, one of these rows had an innocent program named in 4 out of 100.
+*A list* means it said "one of these, and I cannot tell which", and the guilty one was on that list. *Innocent* is the strict count: the name of an innocent program came up at all, even on such a list. Before this was fixed, one of these rows named an innocent program in 4 out of 100, and two of them were wrong every time.
 
 ## False alarms
 
-With nothing planted, 126 test programs were started and 0 stayed held. So on a healthy PC the chance q that one closed test program is still held is at most 2.35%. The alarm needs 6 of 6 held, twice in a row, which is at most q^12 = 2.8e-20. **That last step assumes the six do not depend on each other.** The dose test below checks that for a planted leak, not for a healthy PC. Treat the tiny number as a model, and the 13.3% in the table as the hard fact.
+With nothing planted, 630 test programs were started and 0 were still held after 3 seconds. So on a healthy PC the chance that one closed test program is still held by then is at most 0.47% (95% confidence). One that is still held opens no box. It makes the alarm look closer, and only what is kept for good counts then. In the blind trials a healthy PC was called healthy 21 of 21 times.
 
 ## Finding the driver (virtual machine only)
 
 ```
-TESTED: zombie_alarm.py sha256 c95bd7a92a8b6face54f11e610e0890bc3be622c558db9db83107a870f1ca72d
-ON: Windows 10.0.26100, Python 3.12.8, running as a normal user (no admin), 2026-12-26 20:12
+TESTED: zombie_alarm.py sha256 6d7f33312a53096262e94cf7b63859a99e249f42d7c57aa833e121f316f2460c
+ON: Windows 10.0.26100, Python 3.12.8, running as a normal user (no admin), 2026-12-27 13:52
 INNOCENT LOOK-ALIKE DRIVERS LOADED THE WHOLE TIME: zdecoy1, zdecoy2, zdecoy3
 NAMING TEST: one planted driver is loaded next to the innocent look-alikes. The full doctor runs, then its own
 advice is followed to the letter: switch off the first suspect, run the check, go down the list until it turns healthy.
@@ -88,7 +108,7 @@ ALL               16        16        16                       ends on the right
    driver-ref and driver-handle leave nothing of their own behind, so the doctor must mark NOBODY and say so;
    driver-d2d leaves the D2d tag, which the innocent zdecoy2 can also make, so it may mark those two and no other;
    driver-tag leaves its own tag, so it must mark that one file and no other.
-Background noise: in 8 of the runs another program was starting and exiting the whole time (360 to 372 of them per run).
+Background noise: in 8 of the runs another program was starting and exiting the whole time (417 to 634 of them per run).
    quiet runs: found it 8 of 8 | noisy runs: found it 8 of 8
 Suspects listed per run: 4. A blind guess among them would be right on the first try 1 time in 4.
 Runs that ended on the wrong driver or on none: 0.
@@ -103,33 +123,33 @@ Read this one carefully, because the four are not alike:
 ## Dose test (real PC)
 
 ```
-DOSE TEST: a planted leak grabs only a share of new programs; the 3 second test (6 programs) runs many times.
+DOSE TEST: a planted leak grabs only a share of new programs; `check`, the 3 second test with 6 programs, runs many times.
 If each program is grabbed independently with chance p, the number held out of 6 is Binomial(6, p), so:
    LEAKING (6 of 6) happens p^6 of the time, healthy (0 of 6) happens (1-p)^6, and the rest is 'unsure'.
 
-share set to 0.3: 40 tests, measured p = 0.242
-   held out of 6:   0:6  1:19  2:7  3:7  4:1  5:0  6:0
-   binomial says:   0:7.6  1:14.5  2:11.6  3:4.9  4:1.2  5:0.2  6:0.0
-   LEAKING seen 0, predicted 0.0 | healthy seen 6, predicted 7.6 | unsure seen 34, predicted 32.4
-   fit: pure chance would look this far off or further 30% of the time (matches the model)
+share set to 0.3: 40 tests, measured p = 0.312
+   held out of 6:   0:3  1:14  2:10  3:11  4:2  5:0  6:0
+   binomial says:   0:4.2  1:11.5  2:13.1  3:7.9  4:2.7  5:0.5  6:0.0
+   LEAKING seen 0, predicted 0.0 | healthy seen 3, predicted 4.2 | unsure seen 37, predicted 35.7
+   fit: pure chance would look this far off or further 48% of the time (matches the model)
 
-share set to 0.5: 40 tests, measured p = 0.479
-   held out of 6:   0:1  1:3  2:10  3:16  4:7  5:2  6:1
-   binomial says:   0:0.8  1:4.4  2:10.1  3:12.4  4:8.6  5:3.2  6:0.5
-   LEAKING seen 1, predicted 0.5 | healthy seen 1, predicted 0.8 | unsure seen 38, predicted 38.7
-   fit: pure chance would look this far off or further 72% of the time (matches the model)
+share set to 0.5: 40 tests, measured p = 0.558
+   held out of 6:   0:0  1:3  2:7  3:10  4:15  5:3  6:2
+   binomial says:   0:0.3  1:2.3  2:7.1  3:12.0  4:11.4  5:5.8  6:1.2
+   LEAKING seen 2, predicted 1.2 | healthy seen 0, predicted 0.3 | unsure seen 38, predicted 38.5
+   fit: pure chance would look this far off or further 54% of the time (matches the model)
 
-share set to 0.7: 40 tests, measured p = 0.679
-   held out of 6:   0:0  1:0  2:3  3:10  4:12  5:11  6:4
-   binomial says:   0:0.0  1:0.6  2:2.9  3:8.3  4:13.1  5:11.1  6:3.9
-   LEAKING seen 4, predicted 3.9 | healthy seen 0, predicted 0.0 | unsure seen 36, predicted 36.0
-   fit: pure chance would look this far off or further 93% of the time (matches the model)
+share set to 0.7: 40 tests, measured p = 0.733
+   held out of 6:   0:0  1:0  2:0  3:6  4:19  5:8  6:7
+   binomial says:   0:0.0  1:0.2  2:1.6  3:6.0  4:12.3  5:13.6  6:6.2
+   LEAKING seen 7, predicted 6.2 | healthy seen 0, predicted 0.0 | unsure seen 33, predicted 33.8
+   fit: pure chance would look this far off or further 10% of the time (matches the model)
 
-share set to 0.9: 40 tests, measured p = 0.908
-   held out of 6:   0:0  1:0  2:0  3:1  4:0  5:19  6:20
-   binomial says:   0:0.0  1:0.0  2:0.0  3:0.5  4:3.4  5:13.6  6:22.5
-   LEAKING seen 20, predicted 22.5 | healthy seen 0, predicted 0.0 | unsure seen 20, predicted 17.5
-   fit: pure chance would look this far off or further 7% of the time (matches the model)
+share set to 0.9: 40 tests, measured p = 0.879
+   held out of 6:   0:0  1:0  2:0  3:0  4:5  5:19  6:16
+   binomial says:   0:0.0  1:0.0  2:0.1  3:1.0  4:5.2  5:15.2  6:18.5
+   LEAKING seen 16, predicted 18.5 | healthy seen 0, predicted 0.0 | unsure seen 24, predicted 21.5
+   fit: pure chance would look this far off or further 40% of the time (matches the model)
 ```
 
 ## What this does not prove
@@ -139,15 +159,16 @@ share set to 0.9: 40 tests, measured p = 0.908
 - The planted bugs were written by the same hands as the tool. A real leak can be stranger.
 - The driver tests only ran in the virtual machine. The one real driver leak this tool came from was found by hand, before the tool existed.
 - Rehearsals found and fixed bugs in the tool and in the planted bugs. Only the final, frozen version is counted above.
-- One thing changed in the test kit after these runs: on a machine with fewer than 6 cores, the planted programs now pause between looks, so that they do not eat the whole machine. Both machines above have 6 or more.
+- The other AI model checked the tool, its setup scripts, `tests/cases.py` and `tests/simulate.py`. It did not check the last version of the planted bugs, the test drivers or `tests/prove.py`.
 
 ## Run it yourself
 
 ```
-python tests/prove.py blind --n 1         every bug once, about 5 minutes
-python tests/prove.py blind --n 20        the real thing, about 90 minutes
-python tests/prove.py dose                about 15 minutes
-python tests/simulate.py                  made up PCs, a few minutes
+python tests/prove.py blind --n 1         every bug once, about 10 minutes
+python tests/prove.py blind --n 20        the real thing, almost four hours
+python tests/prove.py dose                about 10 minutes
+python tests/simulate.py                  made up PCs, about 25 minutes
+python tests/cases.py                     the old mistakes, a few seconds
 ```
 
 While a `watch-*` bug is planted it also holds every `cmd.exe` that you close yourself. It all goes away when the test ends.
