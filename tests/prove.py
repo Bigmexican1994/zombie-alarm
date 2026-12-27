@@ -39,7 +39,7 @@ BUGS = os.path.join(HERE, "bugs.py")
 sys.path.insert(0, os.path.dirname(HERE))
 NO_WINDOW = 0x08000000
 CONDS = ["none", "watch-proc", "watch-thread", "watch-side", "own-proc", "own-thread", "own-mixed", "split-proc", "split-thread",
-         "slow-watch", "half-slow", "slow-beside", "late-beside", "innocent-parent"]
+         "one-each", "slow-watch", "half-slow", "slow-beside", "late-beside", "flock-beside", "innocent-parent"]
 # Planted DRIVER bugs. Only with --drivers, only in a test VM that has the zleak test drivers
 # installed as services (see tests/driver/). They need a Windows in test mode. Never a real PC.
 DRIVER_CONDS = ["driver-ref", "driver-d2d", "driver-tag", "driver-handle"]
@@ -55,13 +55,13 @@ MAY_BE_TOP = {"driver-ref": set(), "driver-handle": set(), "driver-d2d": {"zleak
 EXPECT = {"none": ("none", ""), "watch-proc": ("program", "process"), "watch-thread": ("program", "thread"),
           "watch-side": ("program", "thread"), "half-slow": ("program", "process"), "slow-beside": ("program", "process"), "late-beside": ("program", "process"),
           "own-proc": ("hoarder", "process"), "own-thread": ("hoarder", "thread"), "own-mixed": ("hoarder", "both"),
-          "split-proc": ("program", "process"), "split-thread": ("program", "thread"),
+          "split-proc": ("program", "process"), "split-thread": ("program", "thread"), "one-each": ("program", "both"), "flock-beside": ("program", "process"),
           "slow-watch": ("slow", "process"), "innocent-parent": ("unclear", "pile"),
           "driver-ref": ("driver", "reference"), "driver-d2d": ("driver", "reference"), "driver-tag": ("driver", "reference"),
           "driver-handle": ("driver", "handle")}
 NOT_A_LEAK = {"none", "own-proc", "own-thread", "own-mixed", "innocent-parent"}       # new programs vanish: "healthy" first
 # the name each possible answer goes by in the tables (the two reference drivers get the same quick answer)
-ANSWER = {("none", ""): "none", ("program", "process"): "watch-proc", ("program", "thread"): "watch-thread",
+ANSWER = {("none", ""): "none", ("program", "both"): "one-each", ("program", "process"): "watch-proc", ("program", "thread"): "watch-thread",
           ("hoarder", "process"): "own-proc", ("hoarder", "thread"): "own-thread", ("hoarder", "both"): "own-mixed",
           ("slow", "process"): "slow-watch", ("unclear", "pile"): "pile, unnamed",
           ("driver", "reference"): "driver-ref", ("driver", "handle"): "driver-handle"}
@@ -143,9 +143,13 @@ ARGS = {"own-proc": "300", "own-thread": "300", "own-mixed": "300", "innocent-pa
 # Conditions made of two programs. slow-beside: one lets everything go after 10 s and is innocent, the
 # other keeps four in ten for good and is the only one to blame.
 # late-beside: the same, but the innocent one takes 14 s and the other keeps them all.
+# flock-beside: the innocent one keeps 20 programs that it started itself every 20 seconds.
+# one-each: one keeps the programs, the other one their threads. Both are to blame.
 PAIRS = {"split-proc": [("watch-proc", "1/2"), ("watch-proc", "2/2")], "split-thread": [("watch-thread", "1/2"), ("watch-thread", "2/2")],
          "slow-beside": [("slow-watch", "10"), ("watch-proc", "0.4")],
-         "late-beside": [("slow-watch", "14"), ("watch-proc", "1.0")]}
+         "late-beside": [("slow-watch", "14"), ("watch-proc", "1.0")],
+         "flock-beside": [("flock", "20"), ("watch-proc", "1.0")],
+         "one-each": [("watch-proc", "1.0"), ("watch-thread", "1.0")]}
 
 
 def first_line(bug, seconds=60):
@@ -159,7 +163,7 @@ def first_line(bug, seconds=60):
 
 def guilty(cond, ids):
     """The planted programs that have to be named."""
-    return ids[1:] if cond in ("slow-beside", "late-beside") else ids
+    return ids[1:] if cond in ("slow-beside", "late-beside", "flock-beside") else ids
 
 
 def plant(cond, arg=None):
@@ -221,7 +225,7 @@ LAST = {"said": ""}       # everything the tool printed the last time it was ask
 
 
 def ask_tool(*args):
-    r = subprocess.run([sys.executable, TOOL] + list(args), capture_output=True, text=True, timeout=180, creationflags=NO_WINDOW)
+    r = subprocess.run([sys.executable, TOOL] + list(args), capture_output=True, text=True, timeout=300, creationflags=NO_WINDOW)
     LAST["said"] = r.stdout + r.stderr
     for line in reversed(r.stdout.splitlines()):
         if line.startswith("JSON "):
@@ -497,6 +501,13 @@ def report_blind(out):
         else:
             say("%-15s %6d %5d   it gets this one right at least %.1f%% of the time" % (c, k, n, 100 * lower_bound(k, n)))
     say("%-15s %6d %5d   overall it is right at least %.1f%% of the time" % ("ALL", right, N, 100 * lower_bound(right, N)))
+    missed = [r for r in rows if not int(r["correct"])]
+    blames = [r for r in missed if set(r["named_ids"].split()) - set(r["guilty_ids"].split())]
+    silent = [r for r in missed if r["kind"] in ("unclear", "unsure") and not r["named_ids"].split()]
+    say("")
+    say("NOT RIGHT: %d. In %d of those it said that it cannot tell and named nobody. In %d it named somebody innocent. In %d it was wrong another way." % (
+        len(missed), len(silent), len(blames), len(missed) - len(silent) - len(blames)))
+    say("Somebody innocent named: %d of %d trials, so at most %.1f%% of the time (95%% confidence)." % (len(blames), N, 100 * upper_bound(len(blames), N)))
     loud = [r for r in rows if r.get("bystander_id", "0") != "0"]
     if loud:
         calm = [r for r in rows if r.get("bystander_id", "0") == "0"]
@@ -524,16 +535,15 @@ def report_blind(out):
     say("and that is before it also has to name the right program out of every program running.")
     say("Chance of guessing %d or more right out of %d: %s" % (right, N, ("%.1e" % p_luck) if p_luck > 0 else "less than 1e-300"))
     healthy = [r for r in rows if r["planted"] == "none"]
-    kids = 6 * len(healthy)
+    import zombie_alarm as z
+    kids = z.MANY * len(healthy)                            # the doctor starts that many before it says healthy
     held = sum(int(r["held"]) for r in healthy)
     if kids:
         q = upper_bound(held, kids)
         say("")
-        say("WHY THE ALARM WANTS 6 OF 6, TWICE. With nothing planted, %d test programs were started and %d stayed held." % (kids, held))
-        say("So on a healthy PC the chance q that one closed test program is still held is at most %.3f%% (95%% confidence)." % (100 * q))
-        say("A false LEAKING needs all 6 held: at most q^6 = %.1e. The alarm needs that twice in a row: q^12 = %.1e." % (q ** 6, q ** 12))
-        say("At one check every 15 minutes (35,040 a year) that is one false alarm per %.1e years or rarer." % (1 / (35040 * q ** 12)))
-        say("ASSUMPTION: the 6 programs are held or freed independently of each other. The dose test checks that.")
+        say("FALSE ALARMS. With nothing planted, %d test programs were started and %d stayed held after 3 seconds." % (kids, held))
+        say("So on a healthy PC the chance that one closed test program is still held by then is at most %.3f%% (95%% confidence)." % (100 * q))
+        say("One that is still held opens no box. It makes the alarm look closer, and only what is kept for good counts then.")
     secs = [float(r["seconds"]) for r in rows]
     say("")
     say("Trial time: middle %.1f s, longest %.1f s." % (sorted(secs)[len(secs) // 2], max(secs)))
@@ -549,7 +559,7 @@ def report_dose(out):
     lines = []
     say = lines.append
     rng = random.Random(7)
-    say("DOSE TEST: a planted leak grabs only a share of new programs; the 3 second test (6 programs) runs many times.")
+    say("DOSE TEST: a planted leak grabs only a share of new programs; `check`, the 3 second test with 6 programs, runs many times.")
     say("If each program is grabbed independently with chance p, the number held out of 6 is Binomial(6, p), so:")
     say("   LEAKING (6 of 6) happens p^6 of the time, healthy (0 of 6) happens (1-p)^6, and the rest is 'unsure'.")
     say("")

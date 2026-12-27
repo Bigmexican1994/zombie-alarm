@@ -36,11 +36,12 @@ if (-not (Test-Path $pyw)) { $pyw = $py }
 
 # A task with this name that is not ours stays as it is.
 $old = Get-ScheduledTask -TaskName 'Zombie Alarm' -TaskPath '\' -ErrorAction SilentlyContinue
-if ($old -and -not ($old.Actions | Where-Object { $_.Arguments -match '(^|[\\/"])zombie_alarm\.py"? alarm' })) {
+if ($old -and (@($old.Actions).Count -ne 1 -or -not ($old.Actions | Where-Object { $_.Execute -match '\\pythonw?\.exe$' -and $_.Arguments -cmatch '^"[^"]+\\(?i:zombie_alarm\.py)" alarm$' }))) {
     Write-Host "There already is a scheduled task called 'Zombie Alarm', and it does not run zombie_alarm.py. Nothing was changed."
     Write-Host "Rename or remove that one first, then run this again."
     exit 1
 }
+if ($old -and $old.Actions[0].Arguments -ne ('"{0}" alarm' -f $script)) { Write-Host "This takes the place of the alarm that ran $($old.Actions[0].Arguments)" }
 
 $action   = New-ScheduledTaskAction -Execute $pyw -Argument ('"{0}" alarm' -f $script) -WorkingDirectory $PSScriptRoot
 $trigger  = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes $EveryMinutes)

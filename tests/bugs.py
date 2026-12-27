@@ -24,6 +24,9 @@ the weakest kind of handle there is on EVERY cmd.exe that starts on the PC, your
     python bugs.py innocent-parent 300 a program starts 300 children and lets go of them properly, but
                                        THIS script keeps them. The parent must never be blamed
 
+    python bugs.py flock 20            innocent, too, as long as somebody else holds the test programs: starts 20
+                                       programs of its own every 20 seconds, and keeps those
+
     python bugs.py bystander 40        NOT a bug: an innocent, busy program. It opens bursts of up to 40
                                        handles to itself and to its own thread at random moments and
                                        closes them again. It holds no dead program and must never be blamed.
@@ -75,6 +78,18 @@ def own_proc(n):
         p.wait()
         KEPT.append(p)          # the Popen object keeps the process handle open
     armed()
+
+
+def flock(n):
+    """n new children every 20 seconds, all kept. Whoever only counts new claims takes this one for the culprit."""
+    said = False
+    while True:
+        KEPT.extend([subprocess.Popen([CMD, "/d", "/c", "exit"], creationflags=NO_WINDOW,
+                                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for _ in range(n)])
+        if not said:
+            print("ARMED %d" % os.getpid(), flush=True)
+            said = True
+        time.sleep(20)
 
 
 def own_thread(n):
@@ -252,6 +267,8 @@ if __name__ == "__main__":
     mode, arg = sys.argv[1], sys.argv[2]
     if mode == "own-proc":
         own_proc(int(arg))
+    elif mode == "flock":
+        flock(int(arg))
     elif mode == "own-thread":
         own_thread(int(arg))
     elif mode == "bystander":

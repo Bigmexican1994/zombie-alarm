@@ -22,11 +22,12 @@ cd zombie-alarm
 python zombie_alarm.py
 ```
 
-On a healthy PC that takes 3 seconds:
+On a healthy PC that takes 7 seconds:
 
 ```
-19:13:39  started 6 tiny programs, let them exit, waited 3 s: 0 still held, 6 thrown away  ->  healthy
-   Healthy. 15 dead programs are on the books right now, which is normal in small numbers.
+03:18:40  started 6 tiny programs, let them exit, waited 3 s: 0 still held, 6 thrown away  ->  healthy
+03:18:44  started 24 tiny programs, let them exit, waited 3 s: 0 still held, 24 thrown away  ->  healthy
+   Healthy. 16 dead programs are on the books right now, which is normal in small numbers.
 ```
 
 On a PC with a leak it keeps going until it can say who:
@@ -40,7 +41,7 @@ On a PC with a leak it keeps going until it can say who:
 
 ```
 19:13:43  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
-   Making sure, and finding out who (up to a minute)...
+   Making sure, and finding out who (up to two minutes)...
 
 WHO IS HOLDING THEM?
    started 60 tiny programs and let them exit: 60 still held after 2 seconds.
@@ -60,10 +61,12 @@ That is real output, with a leak planted on purpose by `tests/bugs.py`.
 
 1. **Start 6 tiny programs** that do nothing (`cmd /c exit`, no window).
 2. **Let them go.** They all exit. Wait 3 seconds.
-3. **Count.** All gone is healthy. All 6 still on Windows' books is a leak.
-4. **Name it.** Start batches of 10, 30 and more. Windows says how many claims there are on each dead program, so whoever is holding them must have gained exactly that many, batch after batch. Then wait until the newest ones are 15 seconds old and look again, because some programs are only slow to let go.
+3. **Count.** All gone? Then 24 more have to go, too, because some leaks keep only one in four. If all 30 are gone, that is healthy. Anything still on Windows' books gets a closer look.
+4. **Name it.** Start batches of 10, 30 and more. Windows says how many claims there are on each dead program, so whoever is holding them must have gained exactly that many, batch after batch. Then wait until the newest ones are 15 seconds old and look again, because some programs are only slow to let go. Unless one program clearly holds everything, whoever fits has to do it again on 80 more.
 
-If there is no handle on them, and no program picked up handles in step with the batches either, only a driver can be holding them. Then it reads the traces the leak leaves in kernel memory and ranks the drivers that could have left them. [More on that below.](#how-it-names-a-driver-without-a-debugger)
+Most holders grab everything that starts, not only the test programs. So the claims on every other dead program are counted at each look, too. And some innocent programs keep the programs they started themselves. Windows says who started each one, so those claims are set aside.
+
+If there is no handle on them, and Windows' own count of dead threads did not rise with them either, only a driver can be holding them. Then it reads the traces the leak leaves in kernel memory and ranks the drivers that could have left them. [More on that below.](#how-it-names-a-driver-without-a-debugger)
 
 ## What it can tell you
 
@@ -82,10 +85,10 @@ If there is no handle on them, and no program picked up handles in step with the
 
 | Command | What it does | Time |
 |---|---|---|
-| `python zombie_alarm.py` | The doctor. Goes as deep as it needs to | 3 s healthy, up to a minute with a leak |
-| `... check` | The 3 second test only | 3 s |
+| `python zombie_alarm.py` | The doctor. Goes as deep as it needs to | 7 s healthy, up to two minutes with a leak. Up to four when the first try cannot tell who |
+| `... check` | The 3 second test only, with 6 programs. `check -n 40` also finds a leak that keeps only some | 3 s |
 | `... count` | How many dead programs there are, what they were, who started them | 1 s |
-| `... who` | A program or a driver? Names the program | 3 s to a minute |
+| `... who` | A program or a driver? Names the program | 7 s to two minutes |
 | `... driver` | The kernel memory traces and the ranked list of drivers. On a healthy PC it says to touch nothing | 3 to 50 s |
 | `... alarm` | For the scheduled task | 4 s |
 | `... selftest` | Fakes a leak with the script itself as the culprit and checks that every step calls it right | 25 s |
@@ -100,10 +103,12 @@ powershell -ExecutionPolicy Bypass -File install-alarm.ps1
 
 That adds a scheduled task for your user, without admin rights, that runs the 3 second test every 15 minutes with no window. It opens one box if:
 
-- the test says leaking twice in a row and the closer look agrees, even if only some of them are kept for good, or
+- some of its closed test programs are still there after 3 seconds and again 8 seconds later, and the closer look finds that they are kept for good. One of six is enough to look closer, or
 - 1,000 or more closed programs are kept, in two looks: by the program that started them, or by something it cannot name.
 
-Then it stays quiet about that for 12 hours. It skips a run while a full screen game or a presentation is up. Everything else, errors included, only goes to `%LOCALAPPDATA%\zombie-alarm\alarm.log`. See the box with `python zombie_alarm.py alarm --demo 5`. Remove it all with `uninstall-alarm.ps1`.
+Then it stays quiet about that for 12 hours. It skips a run while a full screen game or a presentation is up. Everything else, errors included, only goes to `%LOCALAPPDATA%\zombie-alarm\alarm.log`. See the box with `python zombie_alarm.py alarm --demo 5`.
+
+`uninstall-alarm.ps1` takes the task out again. The log and a small state file stay in that folder until you delete it.
 
 Why an alarm: the fix for a driver leak is often a driver update or a device you switch off, and a Windows update can quietly undo either one. You would find out from a slow PC weeks later.
 
@@ -153,6 +158,7 @@ It will not rip the dead programs away, and nothing can do that safely for a dri
 - Windows hides from a normal user which dead program a claim is on. So a holder is found by what it gains during the test. For a pile that is already there and not growing, the answer is a best fit, and it says so.
 - If several programs hold unequal shares of everything that starts, it may name the biggest one first. Fix that one and run it again.
 - Holding a closed program for more than 15 seconds counts as a leak. So a program that is slower than that gets named, too.
+- When many other programs start and end every second, it often says that it cannot tell. With that much going on luck could decide, so it names nobody. Try again when the PC is calmer.
 - If fewer than a quarter of the test programs stay for good, it says that something leaks but names nobody. With so few, an innocent program can fit by luck.
 - Windows' own System process has thousands of handles to programs on a healthy PC. So for an old pile it always could be the holder, and that proves nothing. The tool says so.
 - It needs a turn on the processor. With every core flat out for 10 seconds straight, its test programs cannot finish. Then it says "no clear answer" instead of guessing.

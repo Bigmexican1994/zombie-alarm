@@ -147,7 +147,7 @@ share set to 0.9: 40 tests, measured p = 0.908
 python tests/prove.py blind --n 1         every bug once, about 5 minutes
 python tests/prove.py blind --n 20        the real thing, about 90 minutes
 python tests/prove.py dose                about 15 minutes
-python tests/simulate.py                  made up PCs, about a minute
+python tests/simulate.py                  made up PCs, a few minutes
 ```
 
 While a `watch-*` bug is planted it also holds every `cmd.exe` that you close yourself. It all goes away when the test ends.

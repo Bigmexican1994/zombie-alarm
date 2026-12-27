@@ -37,7 +37,7 @@ jobs:
           rows = list(csv.DictReader(open("results/blind.csv", encoding="utf-8")))
           wrong = [r["planted"] for r in rows if r["correct"] != "1"]
           print("right: %d of %d%s" % (len(rows) - len(wrong), len(rows), "  WRONG: " + ", ".join(wrong) if wrong else ""))
-          sys.exit(bool(wrong) or len(rows) != 14)
+          sys.exit(bool(wrong) or len(rows) != 16)
           EOF
       - name: What it said when it was wrong
         if: failure()
@@ -53,6 +53,11 @@ jobs:
           powershell -ExecutionPolicy Bypass -File uninstall-alarm.ps1
           if ($LASTEXITCODE -ne 1) { Write-Host 'the removal did not refuse'; exit 1 }
           if ((Get-ScheduledTask -TaskName 'Zombie Alarm').Actions[0].Execute -ne 'cmd.exe') { Write-Host 'the other task was changed'; exit 1 }
+          Unregister-ScheduledTask -TaskName 'Zombie Alarm' -Confirm:$false
+          # and one that looks like ours but could never run: the word in capitals is no command of this tool
+          Register-ScheduledTask -TaskName 'Zombie Alarm' -Action (New-ScheduledTaskAction -Execute 'C:\x\python.exe' -Argument '"C:\other\zombie_alarm.py" ALARM') | Out-Null
+          powershell -ExecutionPolicy Bypass -File uninstall-alarm.ps1
+          if ($LASTEXITCODE -ne 1) { Write-Host 'the removal took a task that is not ours'; exit 1 }
           Unregister-ScheduledTask -TaskName 'Zombie Alarm' -Confirm:$false
           powershell -ExecutionPolicy Bypass -File install-alarm.ps1
           if (-not (Get-ScheduledTask -TaskName 'Zombie Alarm' -ErrorAction SilentlyContinue)) { Write-Host 'the task is not there'; exit 1 }
