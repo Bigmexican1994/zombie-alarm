@@ -1,0 +1,166 @@
+trial,time,planted,bug_ids,guilty_ids,bystander_id,test,held,kind,how,named_ids,maybe,answer,correct,seconds
+1,19:14:46,split-proc,10140 6908,10140 6908,0,LEAKING,6,program,process,10140 6908,0,watch-proc,1,21.6
+2,19:15:08,slow-watch,4868,4868,10968,LEAKING,6,slow,process,4868,0,slow-watch,1,22.4
+3,19:15:21,own-mixed,3056,3056,0,healthy,0,hoarder,both,3056,0,own-mixed,1,12.2
+4,19:15:42,watch-proc,9036,9036,3616,LEAKING,6,program,process,9036,0,watch-proc,1,21.6
+5,19:15:54,own-thread,2684,2684,0,healthy,0,hoarder,thread,2684,0,own-thread,1,11.5
+6,19:16:07,own-mixed,8828,8828,5580,healthy,0,hoarder,both,8828,0,own-mixed,1,13.2
+7,19:16:19,innocent-parent,10964,10964,0,healthy,0,unclear,pile,,2,"pile, unnamed",1,12.0
+8,19:16:32,own-mixed,9072,9072,3656,healthy,0,hoarder,both,9072,0,own-mixed,1,13.5
+9,19:17:04,slow-beside,11168 8944,8944,0,LEAKING,6,program,process,8944,0,watch-proc,1,32.0
+10,19:17:09,none,,,11060,healthy,0,none,,,0,none,1,4.5
+11,19:17:23,innocent-parent,6400,6400,0,healthy,0,unclear,pile,,2,"pile, unnamed",1,14.2
+12,19:17:45,split-thread,8484 4968,8484 4968,6536,LEAKING,6,program,thread,8484 4968,0,watch-thread,1,22.0
+13,19:18:07,split-thread,576 1812,576 1812,0,LEAKING,6,program,thread,576 1812,0,watch-thread,1,21.9
+14,19:18:29,split-proc,892 6632,892 6632,9876,LEAKING,6,program,process,892 6632,0,watch-proc,1,21.8
+15,19:18:40,own-thread,9912,9912,0,healthy,0,hoarder,thread,9912,0,own-thread,1,11.7
+16,19:19:02,watch-proc,3884,3884,3852,LEAKING,6,program,process,3884,0,watch-proc,1,21.9
+17,19:19:14,own-thread,3428,3428,0,healthy,0,hoarder,thread,3428,0,own-thread,1,12.2
+18,19:19:38,slow-watch,2988,2988,9500,LEAKING,6,slow,process,2988,0,slow-watch,1,23.6
+19,19:19:51,own-proc,1332,1332,0,healthy,0,hoarder,process,1332,0,own-proc,1,12.6
+20,19:20:12,split-thread,10144 2360,10144 2360,8672,LEAKING,6,program,thread,10144 2360,0,watch-thread,1,21.6
+21,19:20:17,none,,,0,healthy,0,none,,,0,none,1,4.5
+22,19:20:29,own-proc,6300,6300,7708,healthy,0,hoarder,process,6300,0,own-proc,1,12.3
+23,19:20:41,innocent-parent,3276,3276,0,healthy,0,unclear,pile,,2,"pile, unnamed",1,12.1
+24,19:21:09,half-slow,6632,6632,6432,LEAKING,6,program,process,6632,0,watch-proc,1,27.7
+25,19:21:37,half-slow,8492,8492,0,LEAKING,6,program,process,8492,0,watch-proc,1,28.3
+26,19:21:52,own-proc,1196,1196,2856,healthy,0,hoarder,process,1196,0,own-proc,1,15.1
+27,19:22:25,slow-beside,11244 9172,9172,0,LEAKING,6,program,process,9172,0,watch-proc,1,32.3
+28,19:22:37,own-thread,2356,2356,2608,healthy,0,hoarder,thread,2356,0,own-thread,1,12.7
+29,19:23:10,slow-beside,8344 6268,6268,0,LEAKING,6,program,process,6268,0,watch-proc,1,32.7
+30,19:23:31,watch-proc,6596,6596,1772,LEAKING,6,program,process,6596,0,watch-proc,1,21.2
+31,19:23:45,innocent-parent,8828,8828,0,healthy,0,unclear,pile,,2,"pile, unnamed",1,14.2
+32,19:23:59,own-mixed,5964,5964,4504,healthy,0,hoarder,both,5964,0,own-mixed,1,13.2
+33,19:24:18,own-mixed,9540,9540,0,healthy,0,hoarder,both,9540,0,own-mixed,1,19.1
+34,19:24:39,split-proc,4916 664,4916 664,11120,LEAKING,6,program,process,664 4916,0,watch-proc,1,21.4
+35,19:25:02,split-proc,7248 9960,7248 9960,0,LEAKING,6,program,process,7248 9960,0,watch-proc,1,22.5
+36,19:25:17,own-proc,9768,9768,9836,healthy,0,hoarder,process,9768,0,own-proc,1,15.1
+37,19:25:32,own-thread,6716,6716,0,healthy,0,hoarder,thread,6716,0,own-thread,1,14.9
+38,19:25:53,watch-thread,1284,1284,8536,LEAKING,6,program,thread,1284,0,watch-thread,1,21.6
+39,19:26:15,split-thread,6632 3364,6632 3364,0,LEAKING,6,program,thread,6632 3364,0,watch-thread,1,21.7
+40,19:26:39,slow-watch,8000,8000,2896,LEAKING,6,slow,process,8000,0,slow-watch,1,24.4
+41,19:26:44,none,,,0,healthy,0,none,,,0,none,1,4.6
+42,19:26:48,none,,,852,healthy,0,none,,,0,none,1,4.5
+43,19:26:53,none,,,0,healthy,0,none,,,0,none,1,4.5
+44,19:27:16,slow-watch,11144,11144,9440,LEAKING,6,slow,process,11144,0,slow-watch,1,23.2
+45,19:27:31,own-mixed,6936,6936,0,healthy,0,hoarder,both,6936,0,own-mixed,1,14.7
+46,19:28:05,slow-beside,3996 2228,2228,9340,LEAKING,6,program,process,2228,0,watch-proc,1,34.5
+47,19:28:28,watch-side,11152,11152,0,LEAKING,6,program,thread,11152,0,watch-thread,1,22.9
+48,19:28:51,watch-side,9740,9740,8680,LEAKING,6,program,thread,9740,0,watch-thread,1,22.3
+49,19:28:55,none,,,0,healthy,0,none,,,0,none,1,4.4
+50,19:29:08,own-mixed,4716,4716,9268,healthy,0,hoarder,both,4716,0,own-mixed,1,13.0
+51,19:29:20,own-thread,8740,8740,0,healthy,0,hoarder,thread,8740,0,own-thread,1,12.1
+52,19:29:25,none,,,4580,healthy,0,none,,,0,none,1,4.4
+53,19:29:46,split-thread,10156 6108,10156 6108,0,LEAKING,6,program,thread,6108 10156,0,watch-thread,1,21.8
+54,19:29:58,own-thread,3668,3668,8428,healthy,0,hoarder,thread,3668,0,own-thread,1,12.0
+55,19:30:20,watch-thread,2148,2148,0,LEAKING,6,program,thread,2148,0,watch-thread,1,21.9
+56,19:30:32,own-mixed,5980,5980,4780,healthy,0,hoarder,both,5980,0,own-mixed,1,12.1
+57,19:30:46,own-mixed,4472,4472,0,healthy,0,hoarder,both,4472,0,own-mixed,1,13.3
+58,19:31:18,slow-beside,7260 10864,10864,6404,LEAKING,6,program,process,10864,0,watch-proc,1,32.6
+59,19:31:30,own-proc,1500,1500,0,healthy,0,hoarder,process,1500,0,own-proc,1,12.0
+60,19:31:52,watch-thread,8624,8624,6732,LEAKING,6,program,thread,8624,0,watch-thread,1,21.8
+61,19:31:57,none,,,0,healthy,0,none,,,0,none,1,4.4
+62,19:32:13,own-proc,9340,9340,9908,healthy,0,hoarder,process,9340,0,own-proc,1,16.2
+63,19:32:28,innocent-parent,11144,11144,0,healthy,0,unclear,pile,,2,"pile, unnamed",1,15.2
+64,19:32:45,innocent-parent,10048,10048,4904,healthy,0,unclear,pile,,2,"pile, unnamed",1,17.2
+65,19:33:01,innocent-parent,2904,2904,0,healthy,0,unclear,pile,,2,"pile, unnamed",1,15.3
+66,19:33:05,none,,,8836,healthy,0,none,,,0,none,1,4.6
+67,19:33:27,watch-side,4128,4128,0,LEAKING,6,program,thread,4128,0,watch-thread,1,22.1
+68,19:33:58,half-slow,8028,8028,10876,LEAKING,6,program,process,8028,0,watch-proc,1,30.9
+69,19:34:15,own-thread,6544,6544,0,healthy,0,hoarder,thread,6544,0,own-thread,1,17.1
+70,19:34:37,watch-thread,5220,5220,6196,LEAKING,6,program,thread,5220,0,watch-thread,1,21.6
+71,19:35:05,half-slow,5684,5684,0,LEAKING,6,program,process,5684,0,watch-proc,1,28.3
+72,19:35:19,own-proc,4476,4476,9340,healthy,0,hoarder,process,4476,0,own-proc,1,14.1
+73,19:35:31,own-proc,6504,6504,0,healthy,0,hoarder,process,6504,0,own-proc,1,12.1
+74,19:35:44,innocent-parent,3428,3428,3908,healthy,0,unclear,pile,,2,"pile, unnamed",1,12.6
+75,19:35:56,innocent-parent,7616,7616,0,healthy,0,unclear,pile,,2,"pile, unnamed",1,12.1
+76,19:36:08,own-thread,2612,2612,564,healthy,0,hoarder,thread,2612,0,own-thread,1,12.0
+77,19:36:40,slow-beside,4948 7628,7628,0,LEAKING,6,program,process,7628,0,watch-proc,1,32.0
+78,19:36:52,own-proc,6916,6916,7836,healthy,0,hoarder,process,6916,0,own-proc,1,11.7
+79,19:37:13,watch-proc,6496,6496,0,LEAKING,6,program,process,6496,0,watch-proc,1,21.0
+80,19:37:34,watch-proc,4580,4580,7732,LEAKING,6,program,process,4580,0,watch-proc,1,21.0
+81,19:37:56,slow-watch,1884,1884,0,LEAKING,6,slow,process,1884,0,slow-watch,1,22.3
+82,19:38:24,half-slow,9076,9076,8320,LEAKING,6,program,process,9076,0,watch-proc,1,27.9
+83,19:38:46,split-proc,6744 8292,6744 8292,0,LEAKING,6,program,process,6744 8292,0,watch-proc,1,22.3
+84,19:39:18,slow-beside,10820 2296,2296,6116,LEAKING,6,program,process,2296,0,watch-proc,1,31.8
+85,19:39:43,driver-ref,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.2
+86,19:40:09,driver-ref,,,1928,LEAKING,6,driver,reference,,0,driver-ref,1,25.2
+87,19:40:34,driver-d2d,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.5
+88,19:40:56,split-thread,4068 11232,4068 11232,10516,LEAKING,6,program,thread,4068 11232,0,watch-thread,1,22.0
+89,19:41:17,split-thread,9020 4420,9020 4420,0,LEAKING,6,program,thread,9020 4420,0,watch-thread,1,21.1
+90,19:41:39,watch-thread,9440,9440,9096,LEAKING,6,program,thread,9440,0,watch-thread,1,21.4
+91,19:42:04,driver-ref,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.3
+92,19:42:30,driver-ref,,,8664,LEAKING,6,driver,reference,,0,driver-ref,1,25.6
+93,19:42:51,split-thread,168 9960,168 9960,0,LEAKING,6,program,thread,168 9960,0,watch-thread,1,21.8
+94,19:43:16,driver-handle,,,8392,LEAKING,6,driver,handle,4,0,driver-handle,1,24.8
+95,19:43:42,driver-ref,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.6
+96,19:44:14,slow-beside,2796 10900,10900,6296,LEAKING,6,program,process,10900,0,watch-proc,1,32.2
+97,19:44:39,driver-tag,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.1
+98,19:45:04,driver-tag,,,8020,LEAKING,6,driver,reference,,0,driver-ref,1,25.2
+99,19:45:29,driver-tag,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.1
+100,19:45:51,watch-side,10152,10152,9020,LEAKING,6,program,thread,10152,0,watch-thread,1,21.7
+101,19:46:13,split-proc,2660 6852,2660 6852,0,LEAKING,6,program,process,2660 6852,0,watch-proc,1,21.6
+102,19:46:38,driver-ref,,,8424,LEAKING,6,driver,reference,,0,driver-ref,1,25.3
+103,19:47:06,half-slow,3376,3376,0,LEAKING,6,program,process,3376,0,watch-proc,1,28.3
+104,19:47:29,slow-watch,4456,4456,11028,LEAKING,6,slow,process,4456,0,slow-watch,1,22.6
+105,19:47:50,watch-side,6724,6724,0,LEAKING,6,program,thread,6724,0,watch-thread,1,20.9
+106,19:48:15,driver-d2d,,,1140,LEAKING,6,driver,reference,,0,driver-ref,1,25.1
+107,19:48:43,half-slow,8692,8692,0,LEAKING,6,program,process,8692,0,watch-proc,1,28.4
+108,19:49:11,half-slow,4640,4640,6528,LEAKING,6,program,process,4640,0,watch-proc,1,28.1
+109,19:49:32,watch-thread,2728,2728,0,LEAKING,6,program,thread,2728,0,watch-thread,1,21.3
+110,19:49:58,driver-tag,,,8692,LEAKING,6,driver,reference,,0,driver-ref,1,25.3
+111,19:50:20,split-proc,8800 7564,8800 7564,0,LEAKING,6,program,process,8800 7564,0,watch-proc,1,21.9
+112,19:50:41,watch-thread,9932,9932,6720,LEAKING,6,program,thread,9932,0,watch-thread,1,20.9
+113,19:51:06,driver-handle,,,0,LEAKING,6,driver,handle,4,0,driver-handle,1,25.3
+114,19:51:31,driver-handle,,,8940,LEAKING,6,driver,handle,4,0,driver-handle,1,25.0
+115,19:51:56,driver-handle,,,0,LEAKING,6,driver,handle,4,0,driver-handle,1,24.8
+116,19:52:21,driver-ref,,,11632,LEAKING,6,driver,reference,,0,driver-ref,1,25.5
+117,19:52:46,driver-handle,,,0,LEAKING,6,driver,handle,4,0,driver-handle,1,24.6
+118,19:53:08,slow-watch,10804,10804,11392,LEAKING,6,slow,process,10804,0,slow-watch,1,22.5
+119,19:53:34,driver-d2d,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.3
+120,19:53:55,watch-proc,9888,9888,11872,LEAKING,6,program,process,9888,0,watch-proc,1,21.4
+121,19:54:20,driver-handle,,,0,LEAKING,6,driver,handle,4,0,driver-handle,1,24.9
+122,19:54:46,driver-d2d,,,12760,LEAKING,6,driver,reference,,0,driver-ref,1,25.7
+123,19:55:11,driver-handle,,,0,LEAKING,6,driver,handle,4,0,driver-handle,1,25.3
+124,19:55:36,driver-handle,,,13540,LEAKING,6,driver,handle,4,0,driver-handle,1,25.2
+125,19:56:01,driver-d2d,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.3
+126,19:56:23,split-thread,15056 14720,15056 14720,15016,LEAKING,6,program,thread,15056 14720,0,watch-thread,1,21.5
+127,19:56:48,driver-tag,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.2
+128,19:57:13,driver-d2d,,,14864,LEAKING,6,driver,reference,,0,driver-ref,1,25.3
+129,19:57:39,driver-tag,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.5
+130,19:58:04,driver-tag,,,15696,LEAKING,6,driver,reference,,0,driver-ref,1,25.5
+131,19:58:36,slow-beside,14672 16328,16328,0,LEAKING,6,program,process,16328,0,watch-proc,1,32.0
+132,19:58:58,watch-thread,15576,15576,6820,LEAKING,6,program,thread,15576,0,watch-thread,1,21.4
+133,19:59:19,watch-proc,14404,14404,0,LEAKING,6,program,process,14404,0,watch-proc,1,21.2
+134,19:59:44,driver-ref,,,16380,LEAKING,6,driver,reference,,0,driver-ref,1,25.2
+135,20:00:09,driver-tag,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.2
+136,20:00:35,driver-d2d,,,14948,LEAKING,6,driver,reference,,0,driver-ref,1,25.3
+137,20:00:59,driver-handle,,,0,LEAKING,6,driver,handle,4,0,driver-handle,1,24.6
+138,20:01:25,driver-tag,,,15756,LEAKING,6,driver,reference,,0,driver-ref,1,25.4
+139,20:01:50,driver-tag,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.3
+140,20:02:15,driver-ref,,,16632,LEAKING,6,driver,reference,,0,driver-ref,1,25.4
+141,20:02:40,driver-handle,,,0,LEAKING,6,driver,handle,4,0,driver-handle,1,24.9
+142,20:03:02,watch-side,17332,17332,16616,LEAKING,6,program,thread,17332,0,watch-thread,1,21.5
+143,20:03:27,driver-ref,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.4
+144,20:03:53,driver-ref,,,16928,LEAKING,6,driver,reference,,0,driver-ref,1,25.4
+145,20:04:18,driver-d2d,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.1
+146,20:04:41,slow-watch,18352,18352,17736,LEAKING,6,slow,process,18352,0,slow-watch,1,22.7
+147,20:05:06,driver-d2d,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.2
+148,20:05:31,driver-ref,,,18756,LEAKING,6,driver,reference,,0,driver-ref,1,25.5
+149,20:05:53,watch-proc,19376,19376,0,LEAKING,6,program,process,19376,0,watch-proc,1,21.4
+150,20:06:18,driver-tag,,,17232,LEAKING,6,driver,reference,,0,driver-ref,1,25.4
+151,20:06:39,split-proc,19308 18512,19308 18512,0,LEAKING,6,program,process,19308 18512,0,watch-proc,1,21.2
+152,20:07:08,half-slow,17076,17076,19068,LEAKING,6,program,process,17076,0,watch-proc,1,28.4
+153,20:07:29,watch-side,17216,17216,0,LEAKING,6,program,thread,17216,0,watch-thread,1,21.3
+154,20:07:50,watch-side,19680,19680,19628,LEAKING,6,program,thread,19680,0,watch-thread,1,21.3
+155,20:08:11,watch-thread,15376,15376,0,LEAKING,6,program,thread,15376,0,watch-thread,1,21.1
+156,20:08:37,driver-handle,,,17436,LEAKING,6,driver,handle,4,0,driver-handle,1,25.2
+157,20:08:58,split-proc,15096 20352,15096 20352,0,LEAKING,6,program,process,20352 15096,0,watch-proc,1,21.9
+158,20:09:20,watch-proc,19064,19064,19632,LEAKING,6,program,process,19064,0,watch-proc,1,21.4
+159,20:09:45,driver-d2d,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.2
+160,20:10:06,watch-side,19704,19704,16904,LEAKING,6,program,thread,19704,0,watch-thread,1,21.0
+161,20:10:29,slow-watch,18256,18256,0,LEAKING,6,slow,process,18256,0,slow-watch,1,22.8
+162,20:10:54,driver-handle,,,20056,LEAKING,6,driver,handle,4,0,driver-handle,1,24.8
+163,20:11:19,driver-tag,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.6
+164,20:11:45,driver-d2d,,,17004,LEAKING,6,driver,reference,,0,driver-ref,1,25.6
+165,20:12:11,driver-d2d,,,0,LEAKING,6,driver,reference,,0,driver-ref,1,25.7

@@ -1,0 +1,61 @@
+name: tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-2022]
+        python: ["3.8", "3.13"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Look at this machine
+        shell: bash
+        run: python zombie_alarm.py --json || true
+      - name: Self test
+        run: python zombie_alarm.py selftest
+      - name: The mistakes it once made
+        run: python tests/cases.py
+      - name: Thousands of made up PCs, to see if luck can fool it
+        run: python tests/simulate.py --n 500
+      - name: Plant every bug once and score the answers
+        shell: bash
+        run: |
+          python -u tests/prove.py blind --n 1 --out results
+          python - <<'EOF'
+          import csv, sys
+          rows = list(csv.DictReader(open("results/blind.csv", encoding="utf-8")))
+          wrong = [r["planted"] for r in rows if r["correct"] != "1"]
+          print("right: %d of %d%s" % (len(rows) - len(wrong), len(rows), "  WRONG: " + ", ".join(wrong) if wrong else ""))
+          sys.exit(bool(wrong) or len(rows) != 14)
+          EOF
+      - name: What it said when it was wrong
+        if: failure()
+        shell: bash
+        run: cat results/blind-wrong-said.txt || true
+      - name: The installer, and its removal
+        shell: powershell
+        run: |
+          # a task with the same name that is somebody else's has to survive both
+          Register-ScheduledTask -TaskName 'Zombie Alarm' -Action (New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '/d /c exit') | Out-Null
+          powershell -ExecutionPolicy Bypass -File install-alarm.ps1
+          if ($LASTEXITCODE -ne 1) { Write-Host 'the installer did not refuse'; exit 1 }
+          powershell -ExecutionPolicy Bypass -File uninstall-alarm.ps1
+          if ($LASTEXITCODE -ne 1) { Write-Host 'the removal did not refuse'; exit 1 }
+          if ((Get-ScheduledTask -TaskName 'Zombie Alarm').Actions[0].Execute -ne 'cmd.exe') { Write-Host 'the other task was changed'; exit 1 }
+          Unregister-ScheduledTask -TaskName 'Zombie Alarm' -Confirm:$false
+          powershell -ExecutionPolicy Bypass -File install-alarm.ps1
+          if (-not (Get-ScheduledTask -TaskName 'Zombie Alarm' -ErrorAction SilentlyContinue)) { Write-Host 'the task is not there'; exit 1 }
+          powershell -ExecutionPolicy Bypass -File uninstall-alarm.ps1
+          if (Get-ScheduledTask -TaskName 'Zombie Alarm' -ErrorAction SilentlyContinue) { Write-Host 'the task is still there'; exit 1 }
+          exit 0

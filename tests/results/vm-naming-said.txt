@@ -1,0 +1,730 @@
+=== run 1, planted driver-tag (zleak4.sys), background noise: none
+20:12:22  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 10 tiny programs and let them exit: 10 still held after 2 seconds.
+   NO program has a claim on them: no handle on them, and none on any of their threads. Only a DRIVER,
+   or Windows itself, can hold a dead program that way.
+   Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:12:39  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   ZLk4 x1   EXTRA: not Windows' own. This tag is inside: zleak4.sys
+   SeAt x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zleak4.sys   <-- TOP SUSPECT   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back); the EXTRA tag ZLk4 is inside its file
+   2. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   3. zdecoy2.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: start with the TOP SUSPECT.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "reference", "culprits": [], "shared": false, "left": 10, "why": "", "fingerprint": ["EtwS", "MiP2", "Proc", "PsIn", "SeAt", "SeDt", "SeTd", "SeTl", "Toke", "Wnf_", "ZLk4"], "extra": ["ZLk4"], "suspects": ["zleak4.sys", "zdecoy1.sys", "zdecoy2.sys", "zdecoy3.sys"], "top": ["zleak4.sys"]}
+
+=== run 2, planted driver-ref (zleak1.sys), background noise: 368 other programs started meanwhile
+20:13:16  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 10 tiny programs and let them exit: 10 still held after 2 seconds.
+   NO program has a claim on them: no handle on them, and none on any of their threads. Only a DRIVER,
+   or Windows itself, can hold a dead program that way.
+   Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:13:33  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Sema x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+   Nothing a driver made was left behind: this one keeps the claim and leaves no memory of its own.
+   So there is no fingerprint to rank by. The list below is every driver that could do it.
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   2. zdecoy2.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   3. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zleak1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: nothing points at one of these. Go down the list, one at a time.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "reference", "culprits": [], "shared": false, "left": 10, "why": "", "fingerprint": ["EtwS", "MiP2", "Proc", "PsIn", "SeDt", "SeTd", "SeTl", "Sema", "Toke", "Wnf_"], "extra": [], "suspects": ["zdecoy1.sys", "zdecoy2.sys", "zdecoy3.sys", "zleak1.sys"], "top": []}
+
+=== run 3, planted driver-handle (zleak3.sys), background noise: none
+20:14:29  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 60 tiny programs and let them exit: 60 still held after 2 seconds.
+   The handles on them sit in Windows' own System process [4]. No app lives there: a DRIVER
+   opened them and never closed them. Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:14:46  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   SeAt x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+   Nothing a driver made was left behind: this one keeps the claim and leaves no memory of its own.
+   So there is no fingerprint to rank by. The list below is every driver that could do it.
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   2. zdecoy2.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   3. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zleak3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: nothing points at one of these. Go down the list, one at a time.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "handle", "culprits": [{"pid": 4, "name": "System", "count": 120}], "shared": false, "left": 60, "why": "", "fingerprint": ["EtwS", "MiP2", "Proc", "PsIn", "SeAt", "SeDt", "SeTd", "SeTl", "Toke", "Wnf_"], "extra": [], "suspects": ["zdecoy1.sys", "zdecoy2.sys", "zdecoy3.sys", "zleak3.sys"], "top": []}
+
+=== run 4, planted driver-tag (zleak4.sys), background noise: 371 other programs started meanwhile
+20:15:41  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 10 tiny programs and let them exit: 10 still held after 2 seconds.
+   NO program has a claim on them: no handle on them, and none on any of their threads. Only a DRIVER,
+   or Windows itself, can hold a dead program that way.
+   Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:15:59  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   ZLk4 x1   EXTRA: not Windows' own. This tag is inside: zleak4.sys
+   SeAt x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Sema x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zleak4.sys   <-- TOP SUSPECT   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back); the EXTRA tag ZLk4 is inside its file
+   2. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   3. zdecoy2.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: start with the TOP SUSPECT.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "reference", "culprits": [], "shared": false, "left": 10, "why": "", "fingerprint": ["EtwS", "MiP2", "Proc", "PsIn", "SeAt", "SeDt", "SeTd", "SeTl", "Sema", "Toke", "Wnf_", "ZLk4"], "extra": ["ZLk4"], "suspects": ["zleak4.sys", "zdecoy1.sys", "zdecoy2.sys", "zdecoy3.sys"], "top": ["zleak4.sys"]}
+
+=== run 5, planted driver-handle (zleak3.sys), background noise: none
+20:16:33  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 60 tiny programs and let them exit: 60 still held after 2 seconds.
+   The handles on them sit in Windows' own System process [4]. No app lives there: a DRIVER
+   opened them and never closed them. Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:16:50  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   Even x2   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   MPst x1   Windows' own (this tag is inside WdFilter.sys): it comes along, it blames nobody
+   SeAt x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+   Nothing a driver made was left behind: this one keeps the claim and leaves no memory of its own.
+   So there is no fingerprint to rank by. The list below is every driver that could do it.
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   2. zdecoy2.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   3. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zleak3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: nothing points at one of these. Go down the list, one at a time.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "handle", "culprits": [{"pid": 4, "name": "System", "count": 120}], "shared": false, "left": 60, "why": "", "fingerprint": ["EtwS", "Even", "MPst", "MiP2", "Proc", "PsIn", "SeAt", "SeDt", "SeTd", "SeTl", "Toke", "Wnf_"], "extra": [], "suspects": ["zdecoy1.sys", "zdecoy2.sys", "zdecoy3.sys", "zleak3.sys"], "top": []}
+
+=== run 6, planted driver-ref (zleak1.sys), background noise: 368 other programs started meanwhile
+20:17:46  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 10 tiny programs and let them exit: 10 still held after 2 seconds.
+   NO program has a claim on them: no handle on them, and none on any of their threads. Only a DRIVER,
+   or Windows itself, can hold a dead program that way.
+   Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:18:03  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   SeAt x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Sema x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+   Nothing a driver made was left behind: this one keeps the claim and leaves no memory of its own.
+   So there is no fingerprint to rank by. The list below is every driver that could do it.
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   2. zdecoy2.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   3. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zleak1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: nothing points at one of these. Go down the list, one at a time.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "reference", "culprits": [], "shared": false, "left": 10, "why": "", "fingerprint": ["EtwS", "MiP2", "Proc", "PsIn", "SeAt", "SeDt", "SeTd", "SeTl", "Sema", "Toke", "Wnf_"], "extra": [], "suspects": ["zdecoy1.sys", "zdecoy2.sys", "zdecoy3.sys", "zleak1.sys"], "top": []}
+
+=== run 7, planted driver-ref (zleak1.sys), background noise: none
+20:18:58  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 10 tiny programs and let them exit: 10 still held after 2 seconds.
+   NO program has a claim on them: no handle on them, and none on any of their threads. Only a DRIVER,
+   or Windows itself, can hold a dead program that way.
+   Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:19:16  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Sema x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+   Nothing a driver made was left behind: this one keeps the claim and leaves no memory of its own.
+   So there is no fingerprint to rank by. The list below is every driver that could do it.
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   2. zdecoy2.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   3. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zleak1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: nothing points at one of these. Go down the list, one at a time.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "reference", "culprits": [], "shared": false, "left": 10, "why": "", "fingerprint": ["EtwS", "MiP2", "Proc", "PsIn", "SeDt", "SeTd", "SeTl", "Sema", "Toke", "Wnf_"], "extra": [], "suspects": ["zdecoy1.sys", "zdecoy2.sys", "zdecoy3.sys", "zleak1.sys"], "top": []}
+
+=== run 8, planted driver-d2d (zleak2.sys), background noise: 372 other programs started meanwhile
+20:20:11  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 10 tiny programs and let them exit: 10 still held after 2 seconds.
+   NO program has a claim on them: no handle on them, and none on any of their threads. Only a DRIVER,
+   or Windows itself, can hold a dead program that way.
+   Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:20:28  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   D2d_ x1   EXTRA: made by IoVolumeDeviceToDosName (it turns a disk path into a drive letter, and the driver that asks must free the answer)
+   SeAt x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zdecoy2.sys   <-- TOP SUSPECT   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back); it uses IoVolumeDeviceToDosName, the maker of the EXTRA tag above
+   2. zleak2.sys   <-- TOP SUSPECT   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back); it uses IoVolumeDeviceToDosName, the maker of the EXTRA tag above
+   3. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: start with the TOP SUSPECT.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "reference", "culprits": [], "shared": false, "left": 10, "why": "", "fingerprint": ["D2d_", "EtwS", "MiP2", "Proc", "PsIn", "SeAt", "SeDt", "SeTd", "SeTl", "Toke", "Wnf_"], "extra": ["D2d_"], "suspects": ["zdecoy2.sys", "zleak2.sys", "zdecoy1.sys", "zdecoy3.sys"], "top": ["zdecoy2.sys", "zleak2.sys"]}
+
+=== run 9, planted driver-tag (zleak4.sys), background noise: none
+20:21:10  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 10 tiny programs and let them exit: 10 still held after 2 seconds.
+   NO program has a claim on them: no handle on them, and none on any of their threads. Only a DRIVER,
+   or Windows itself, can hold a dead program that way.
+   Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:21:27  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   ZLk4 x1   EXTRA: not Windows' own. This tag is inside: zleak4.sys
+   MPst x1   Windows' own (this tag is inside WdFilter.sys): it comes along, it blames nobody
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zleak4.sys   <-- TOP SUSPECT   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back); the EXTRA tag ZLk4 is inside its file
+   2. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   3. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zdecoy2.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: start with the TOP SUSPECT.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "reference", "culprits": [], "shared": false, "left": 10, "why": "", "fingerprint": ["EtwS", "MPst", "MiP2", "Proc", "PsIn", "SeDt", "SeTd", "SeTl", "Toke", "Wnf_", "ZLk4"], "extra": ["ZLk4"], "suspects": ["zleak4.sys", "zdecoy1.sys", "zdecoy3.sys", "zdecoy2.sys"], "top": ["zleak4.sys"]}
+
+=== run 10, planted driver-ref (zleak1.sys), background noise: 364 other programs started meanwhile
+20:22:02  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 10 tiny programs and let them exit: 10 still held after 2 seconds.
+   NO program has a claim on them: no handle on them, and none on any of their threads. Only a DRIVER,
+   or Windows itself, can hold a dead program that way.
+   Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:22:19  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   SeAt x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Sema x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+   Nothing a driver made was left behind: this one keeps the claim and leaves no memory of its own.
+   So there is no fingerprint to rank by. The list below is every driver that could do it.
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   2. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   3. zdecoy2.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zleak1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: nothing points at one of these. Go down the list, one at a time.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "reference", "culprits": [], "shared": false, "left": 10, "why": "", "fingerprint": ["EtwS", "MiP2", "Proc", "PsIn", "SeAt", "SeDt", "SeTd", "SeTl", "Sema", "Toke", "Wnf_"], "extra": [], "suspects": ["zdecoy1.sys", "zdecoy3.sys", "zdecoy2.sys", "zleak1.sys"], "top": []}
+
+=== run 11, planted driver-handle (zleak3.sys), background noise: none
+20:23:15  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 60 tiny programs and let them exit: 60 still held after 2 seconds.
+   The handles on them sit in Windows' own System process [4]. No app lives there: a DRIVER
+   opened them and never closed them. Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:23:32  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+   Nothing a driver made was left behind: this one keeps the claim and leaves no memory of its own.
+   So there is no fingerprint to rank by. The list below is every driver that could do it.
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   2. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   3. zdecoy2.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zleak3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: nothing points at one of these. Go down the list, one at a time.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "handle", "culprits": [{"pid": 4, "name": "System", "count": 120}], "shared": false, "left": 60, "why": "", "fingerprint": ["EtwS", "MiP2", "Proc", "PsIn", "SeDt", "SeTd", "SeTl", "Toke", "Wnf_"], "extra": [], "suspects": ["zdecoy1.sys", "zdecoy3.sys", "zdecoy2.sys", "zleak3.sys"], "top": []}
+
+=== run 12, planted driver-tag (zleak4.sys), background noise: 368 other programs started meanwhile
+20:24:28  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 10 tiny programs and let them exit: 10 still held after 2 seconds.
+   NO program has a claim on them: no handle on them, and none on any of their threads. Only a DRIVER,
+   or Windows itself, can hold a dead program that way.
+   Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:24:46  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   ZLk4 x1   EXTRA: not Windows' own. This tag is inside: zleak4.sys
+   SeAt x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Sema x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zleak4.sys   <-- TOP SUSPECT   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back); the EXTRA tag ZLk4 is inside its file
+   2. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   3. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zdecoy2.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: start with the TOP SUSPECT.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "reference", "culprits": [], "shared": false, "left": 10, "why": "", "fingerprint": ["EtwS", "MiP2", "Proc", "PsIn", "SeAt", "SeDt", "SeTd", "SeTl", "Sema", "Toke", "Wnf_", "ZLk4"], "extra": ["ZLk4"], "suspects": ["zleak4.sys", "zdecoy1.sys", "zdecoy3.sys", "zdecoy2.sys"], "top": ["zleak4.sys"]}
+
+=== run 13, planted driver-d2d (zleak2.sys), background noise: none
+20:25:21  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 10 tiny programs and let them exit: 10 still held after 2 seconds.
+   NO program has a claim on them: no handle on them, and none on any of their threads. Only a DRIVER,
+   or Windows itself, can hold a dead program that way.
+   Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:25:39  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   D2d_ x1   EXTRA: made by IoVolumeDeviceToDosName (it turns a disk path into a drive letter, and the driver that asks must free the answer)
+   SeAt x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zdecoy2.sys   <-- TOP SUSPECT   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back); it uses IoVolumeDeviceToDosName, the maker of the EXTRA tag above
+   2. zleak2.sys   <-- TOP SUSPECT   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back); it uses IoVolumeDeviceToDosName, the maker of the EXTRA tag above
+   3. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: start with the TOP SUSPECT.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "reference", "culprits": [], "shared": false, "left": 10, "why": "", "fingerprint": ["D2d_", "EtwS", "MiP2", "Proc", "PsIn", "SeAt", "SeDt", "SeTd", "SeTl", "Toke", "Wnf_"], "extra": ["D2d_"], "suspects": ["zdecoy2.sys", "zleak2.sys", "zdecoy1.sys", "zdecoy3.sys"], "top": ["zdecoy2.sys", "zleak2.sys"]}
+
+=== run 14, planted driver-d2d (zleak2.sys), background noise: 365 other programs started meanwhile
+20:26:21  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 10 tiny programs and let them exit: 10 still held after 2 seconds.
+   NO program has a claim on them: no handle on them, and none on any of their threads. Only a DRIVER,
+   or Windows itself, can hold a dead program that way.
+   Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:26:38  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   D2d_ x1   EXTRA: made by IoVolumeDeviceToDosName (it turns a disk path into a drive letter, and the driver that asks must free the answer)
+   Even x2   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeAt x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zdecoy2.sys   <-- TOP SUSPECT   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back); it uses IoVolumeDeviceToDosName, the maker of the EXTRA tag above
+   2. zleak2.sys   <-- TOP SUSPECT   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back); it uses IoVolumeDeviceToDosName, the maker of the EXTRA tag above
+   3. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: start with the TOP SUSPECT.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "reference", "culprits": [], "shared": false, "left": 10, "why": "", "fingerprint": ["D2d_", "EtwS", "Even", "MiP2", "Proc", "PsIn", "SeAt", "SeDt", "SeTd", "SeTl", "Toke", "Wnf_"], "extra": ["D2d_"], "suspects": ["zdecoy2.sys", "zleak2.sys", "zdecoy1.sys", "zdecoy3.sys"], "top": ["zdecoy2.sys", "zleak2.sys"]}
+
+=== run 15, planted driver-d2d (zleak2.sys), background noise: none
+20:27:21  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 10 tiny programs and let them exit: 10 still held after 2 seconds.
+   NO program has a claim on them: no handle on them, and none on any of their threads. Only a DRIVER,
+   or Windows itself, can hold a dead program that way.
+   Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:27:38  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   D2d_ x1   EXTRA: made by IoVolumeDeviceToDosName (it turns a disk path into a drive letter, and the driver that asks must free the answer)
+   SeAt x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zdecoy2.sys   <-- TOP SUSPECT   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back); it uses IoVolumeDeviceToDosName, the maker of the EXTRA tag above
+   2. zleak2.sys   <-- TOP SUSPECT   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back); it uses IoVolumeDeviceToDosName, the maker of the EXTRA tag above
+   3. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: start with the TOP SUSPECT.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "reference", "culprits": [], "shared": false, "left": 10, "why": "", "fingerprint": ["D2d_", "EtwS", "MiP2", "Proc", "PsIn", "SeAt", "SeDt", "SeTd", "SeTl", "Toke", "Wnf_"], "extra": ["D2d_"], "suspects": ["zdecoy2.sys", "zleak2.sys", "zdecoy1.sys", "zdecoy3.sys"], "top": ["zdecoy2.sys", "zleak2.sys"]}
+
+=== run 16, planted driver-handle (zleak3.sys), background noise: 360 other programs started meanwhile
+20:28:21  started 6 tiny programs, let them exit, waited 3 s: 6 still held, 0 thrown away  ->  LEAKING
+   Making sure, and finding out who (20 to 50 seconds)...
+
+WHO IS HOLDING THEM?
+   started 60 tiny programs and let them exit: 60 still held after 2 seconds.
+   The handles on them sit in Windows' own System process [4]. No app lives there: a DRIVER
+   opened them and never closed them. Closing apps will not help. Next:  python zombie_alarm.py driver
+
+20:28:38  starting 300 tiny programs in two batches and watching kernel memory (about 15 seconds)...
+
+FINGERPRINT: kernel memory that grew by a whole number of records per dead program, both times
+   SeAt x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeDt x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTd x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   SeTl x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Toke x1   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   Wnf_ x4   Windows' own (this tag is inside ntoskrnl.exe): it comes along, it blames nobody
+   EtwS x1   normal: part of every dead program Windows is made to keep
+   MiP2 x1   normal: part of every dead program Windows is made to keep
+   Proc x1   normal: part of every dead program Windows is made to keep
+   PsIn x1   normal: part of every dead program Windows is made to keep
+   Nothing a driver made was left behind: this one keeps the claim and leaves no memory of its own.
+   So there is no fingerprint to rank by. The list below is every driver that could do it.
+
+DRIVERS THAT ARE NOT MICROSOFT'S AND GET INVOLVED WHEN A PROGRAM STARTS  (165 loaded modules read, 3 unreadable)
+   1. zdecoy1.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   2. zdecoy3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   3. zdecoy2.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+   4. zleak3.sys   (no company name), version ?, file dated 2026-12-26
+        why:  it is told about every program that starts; it looks programs up by id (which takes a claim it must give back)
+
+WHAT TO DO: nothing points at one of these. Go down the list, one at a time.
+   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check
+   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no
+      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.
+      Never disable what your screen, your disks or your network run on.
+If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and
+try the next one. What already piled up only goes away with a restart: nothing can safely take a
+claim back from a driver.
+JSON {"test": "LEAKING", "held": 6, "n": 6, "kind": "driver", "how": "handle", "culprits": [{"pid": 4, "name": "System", "count": 449}], "shared": false, "left": 60, "why": "", "fingerprint": ["EtwS", "MiP2", "Proc", "PsIn", "SeAt", "SeDt", "SeTd", "SeTl", "Toke", "Wnf_"], "extra": [], "suspects": ["zdecoy1.sys", "zdecoy3.sys", "zdecoy2.sys", "zleak3.sys"], "top": []}
+
