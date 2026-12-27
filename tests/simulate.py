@@ -6,7 +6,8 @@ program can happen to open the same number of handles at the same moment. So her
 one: 60 programs that open and close handles all the time, some of them in big bursts, next to the guilty one. On more
 than half of them other programs start and end all the time as well, up to 8 every second, and get grabbed like the test programs.
 On one in four, 20 to 150 more start all at once in the middle of the test, and on some PCs part of all those are off limits.
-On one in four, an innocent program starts a few dozen programs of its own every now and then, and keeps every one of them.
+On one in four, an innocent program starts a few dozen programs of its own every now and then, and keeps every one of them,
+sometimes with up to five handles on each, or not the same number on every one.
 
 Counted for each kind of holder:
   right     exactly the guilty ones named, or a driver blamed when it was one
@@ -15,7 +16,7 @@ Counted for each kind of holder:
   WRONG     an innocent program named as the one, a guilty one left out, or a driver blamed for a program
   innocent  the strict count: the name of an innocent program came up at all, even on such a list. A slow one
             that lets go of everything is innocent, too, when somebody else keeps them
-It exits with 1 when WRONG passes 1 in 100, or "innocent" passes 2 in 100."""
+It exits with 1 when WRONG or "innocent" passes 1 in 200 in any row. That needs 1,000 made up PCs or more in each row. With fewer it cannot say OK."""
 import argparse, os, random, sys, time as clock_of_this_pc
 sys.path.insert(0, os.environ.get("ZOMBIE_ALARM_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import zombie_alarm as z
@@ -44,11 +45,12 @@ HOLDERS = {
     "threads that Windows will not show":         ([(1.0, FOREVER, 0)], [], "hidden threads"),
     "the same, 6 in 10 are let go after 8 s":     ([(1.0, 8, 0.4)], [], "hidden threads"),
     "a driver, with no handle at all":            ([], ["driver"], "nothing"),
+    "a driver that keeps their threads":          ([], ["driver"], "bare threads"),
 }
 
 
 # how many claims a holder has on each program that it grabs: (on the program, on its thread). "one each": the first one this, the second one that
-KINDS = {"programs": [(1, 0)], "threads": [(0, 1)], "both": [(1, 1)], "one each": [(1, 0), (0, 1)], "hidden threads": [(0, 0)], "nothing": [(0, 0)]}
+KINDS = {"programs": [(1, 0)], "threads": [(0, 1)], "both": [(1, 1)], "one each": [(1, 0), (0, 1)], "hidden threads": [(0, 0)], "nothing": [(0, 0)], "bare threads": [(0, 0)]}
 
 
 class FakePC:
@@ -64,6 +66,9 @@ class FakePC:
         # Other programs start on their own, on some PCs many a second. Whoever grabs the test programs grabs those, too.
         # And on some PCs an innocent program (200) keeps its own children, or half of them, and another one (206) starts a whole flock at a time and keeps those
         self.rush, self.strange, self.hoards, self.loyal, self.kept = rng.choice((0, 0, 0, 0.3, 1, 3, 8)), [], rng.choice((0, 0, 0, 0.3)), rng.choice((1, 1, 0.5)), {200: 0, 206: 0}
+        self.grip = {200: rng.choice((1, 1, 2)), 206: rng.choice((1, 1, 2, 3, 5))}         # how many handles those two keep on each of theirs
+        self.uneven = rng.choice((1, 1, 1, 2, 3))       # and 206 keeps one or two more on every second or third one
+        self.extra = {}
         self.flock = (rng.randint(5, 40), rng.uniform(5, 40)) if rng.random() < 0.25 else (0, FOREVER)
         self.takes_off = self.now + rng.random() * self.flock[1] if self.flock[0] else FOREVER
         self.shut, self.burst = rng.choice((0, 0, 0.1, 0.5)), self.now + 20 + rng.random() * 60 if rng.random() < 0.25 else FOREVER
@@ -109,7 +114,8 @@ class FakePC:
         parent = parent or (200 if self.rng.random() < self.hoards else self.rng.choice((201, 202, 203, 204, 205, 1)))      # 1 is gone by now
         keeps = parent == 206 or parent == 200 and self.rng.random() < self.loyal
         self.strange.append((t, t + runs, self.grabbed(self.rng.randrange(10 ** 6), t), keeps, self.rng.random() < self.shut, parent))
-        self.kept[parent] = self.kept.get(parent, 0) + keeps
+        self.extra[t] = (parent == 206) * (len(self.strange) % self.uneven)
+        self.kept[parent] = self.kept.get(parent, 0) + keeps * (self.grip.get(parent, 1) + self.extra[t])
 
     def grabbed(self, number, now):
         """Who grabs the program that just started, and until when?"""
@@ -130,7 +136,7 @@ class FakePC:
             who = [i for i, t in until if t > self.now]
             if ends <= self.now and (who or keeps or not self.seen):
                 a, b = self.sums(who)
-                out.append((None, 0, 0, 0) if shut else (born, keeps + a + (not self.seen and self.what == "programs"), b, parent))
+                out.append((None, 0, 0, 0) if shut else (born, keeps * (self.grip.get(parent, 1) + self.extra.get(born, 0)) + a + (not self.seen and self.what == "programs"), b, parent))
         return out
 
     def sums(self, who):
@@ -156,12 +162,12 @@ class FakePC:
     def all_threads(self):
         """Windows' own count: the running ones, and the dead ones that somebody holds, shown or not."""
         return 9000 + int(self.stray) + ("threads" in self.what) * (
-            sum(1 for p in self.held if self.on(p)) + sum(1 for x in self.strange if x[1] <= self.now and any(t > self.now for _, t in x[2])))
+            sum(1 for p in self.held if self.on(p) or self.what == "bare threads") + sum(1 for x in self.strange if x[1] <= self.now and any(t > self.now for _, t in x[2])))
 
     def threads(self, pids, rest=None):
         if rest is not None:
             rest += self.rest()
-        return {p: [1, n] for p, n in ((p, self.sums(self.on(p))[1]) for p in pids) if n}
+        return {p: [1, n] for p, n in ((p, self.sums(self.on(p))[1]) for p in pids) if n or self.what == "bare threads"}
 
     def claims(self):
         self.sleep(self.look / 2)
@@ -212,6 +218,8 @@ def one(rng, holders, guilty, what="programs"):
     blamed = bool(named - (set(pc.guilty) if r["kind"] == "slow" else want))        # who let go of them all is innocent, too
     if "driver" in guilty or r["kind"] == "driver":
         return ("right" if "driver" in guilty and r["kind"] == "driver" else "WRONG" if named or "driver" not in guilty else "no name"), blamed
+    if r["kind"] in ("slow", "none") and what == "hidden threads" and kept:
+        return "WRONG", blamed                          # somebody keeps them, and it said that all is well
     if r["kind"] in ("slow", "none") and pc.seen:       # nothing is leaking: naming the slow one is right, too
         return ("right" if not want and not blamed else "WRONG"), blamed
     if not named:
@@ -233,8 +241,8 @@ def main():
         got = [one(rng, holders, guilty, what) for _ in range(a.n)]
         words, blamed = [w for w, _ in got], sum(b for _, b in got)
         print("%-42s %6.1f%% %7.1f%% %7.1f%% %6.2f%% %8.2f%%" % (name, *(100.0 * words.count(w) / a.n for w in WORDS), 100.0 * blamed / a.n), flush=True)
-        bad = bad or words.count("WRONG") > 0.01 * a.n or blamed > 0.02 * a.n
-    print("%.0f seconds. %s" % (clock_of_this_pc.time() - t0, "TOO OFTEN WRONG" if bad else "OK"))
+        bad = bad or max(words.count("WRONG"), blamed) > 0.005 * a.n
+    print("%.0f seconds. %s" % (clock_of_this_pc.time() - t0, "TOO OFTEN WRONG" if bad else "OK" if a.n >= 1000 else "Nothing stands out, but fewer than 1,000 a row prove nothing"))
     return 1 if bad else 0
 
 

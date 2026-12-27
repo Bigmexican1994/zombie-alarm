@@ -203,7 +203,10 @@ def _held(kids):
             continue
         h = k32.OpenProcess(LIMITED, False, pid)
         if h:
-            if born and _times(h)[0] == born:
+            now = _times(h)[0]
+            if not now or not born:
+                refused.append((pid, born))             # it is there, and Windows will not say since when. So nobody knows whether it is ours
+            elif now == born:
                 out.append((pid, _handles(h)))
             k32.CloseHandle(h)
         elif ctypes.get_last_error() != 87:             # 87 = no such program: it is gone, as it should be
@@ -334,12 +337,17 @@ def dead_pile():
     t = time.time()
     settled = [d for d in dead if not (d["died"] and t - d["died"] < 5)]
     for d in settled:
-        d["held_by"] = "program" if d["handles"] != 1 else ("thread" if d["pid"] in kept else "loose")
+        d["held_by"] = "program" if d["handles"] != 1 else ("thread" if kept.get(d["pid"], (0, 0))[1] else "loose")
     return settled, denied, b, len(dead) - len(settled)
 
 
-def cmd_count():
+PILE = 1000                         # from here on it is a pile, whoever keeps it
+
+
+def cmd_count(as_json=False):
     dead, denied, now, fresh = dead_pile()
+    if as_json:
+        print("JSON " + json.dumps({"dead": len(dead), "off_limits": len(denied), "fresh": fresh, "running": len(now)}))
     print("%s  up %.1f h | %d programs running | %d dead ones still on the books (+%d that closed in the last 5 s, +%d system ones off limits to a normal user)" % (
         time.strftime("%H:%M:%S"), k32.GetTickCount64() / 3600000.0, len(now), len(dead), fresh, len(denied)))
     if dead:
@@ -355,7 +363,7 @@ def cmd_count():
             print("   how long dead:     newest %.1f min, middle %.1f min, oldest %.1f min" % (ages[0], ages[len(ages) // 2], ages[-1]))
     print("   A few dozen is normal (a parent still reading its child's result). Thousands, or a number that")
     print("   only ever climbs, is a leak. The sure test:  python zombie_alarm.py")
-    return 0
+    return 1 if len(dead) + len(denied) >= PILE else 0
 
 
 # ----------------------------------------------------------------------------- program or driver?
@@ -412,7 +420,7 @@ def _hangs_on(held, kept):
     if any(hc is None for _, hc in held):
         return "mixed"
     by_handle = sum(1 for _, hc in held if hc > 1)
-    by_thread = sum(1 for p, hc in held if hc == 1 and p in kept)
+    by_thread = sum(1 for p, hc in held if hc == 1 and p in kept and kept[p][1])       # a dead thread that nobody has a handle on proves no program
     bare = n - by_handle - by_thread                    # no handle on it and none on any of its threads
     if bare > 0.1 * n:
         return "reference" if bare >= 0.9 * n else "mixed"
@@ -427,23 +435,39 @@ def _on(held, kept):
     return [a, b, a + b]
 
 
+GRIP = 8                            # a program can have up to so many handles on each program that it started itself
+
+
 def _own_aside(looks, i):
     """Some programs keep the programs that they started themselves. That has nothing to do with ours, and every dead
     program says who started it. So whoever has gained a claim for each one of its own, look after look, gets those
-    taken off its count, and they are taken off the count of all the other dead programs, too. For anybody else,
-    "spare" says how many of its claims CAN be on its own. Returns copies of the looks, for table i."""
-    has = lambda x, p: x["own"][p][i] + (x["own"][p][3] if i != 1 else 0) if p in x["own"] else 0        # and one for each that still runs
+    taken off its count, and they are taken off the count of all the other dead programs, too. Some keep several
+    on each, or not the same number on every one. How many there are on each is known, but not whose they are. So
+    these are tried: so many on each (or all there are), and all but one or two that somebody else has. What fits best counts.
+    "spare" says how many MORE of its claims can be on its own. Returns copies of the looks, for table i."""
+    ways = [lambda n, k=k: min(k, n) for k in range(1, GRIP + 1)] + [lambda n, k=k: max(0, min(n, GRIP) - k) for k in (1, 2)]
+
+    def has(x, p, way):
+        """[On its dead ones, on the newest of those, and on all of its own. The running ones have as many as the dead ones]"""
+        mine = x["own"].get(p, {"dead": [], "running": 0})
+        each = [(sum(way(n) for n in ((row[i],) if i < 2 else row[:2])), row[2]) for row in mine["dead"]]
+        dead = sum(n for n, _ in each)
+        return [dead, sum(n for n, new in each if new), dead + (0 if i == 1 else mine["running"] * (dead / float(len(each)) if each else way(1)))]
     out = [dict(x, claims=[dict(t) for t in x["claims"]], rest=[list(r) for r in x["rest"]], young=list(x["young"]), spare={}) for x in looks]
     for p in {p for x in looks for p in x["own"]}:
-        gains = [(x["claims"][i].get(p, 0) - looks[0]["claims"][i].get(p, 0), has(x, p) - has(looks[0], p)) for x in looks[1:]]
-        keeps = any(n >= 3 for _, n in gains) and all(got >= 0.9 * n - 2 for got, n in gains)
-        for x, new in zip(looks, out):
-            if keeps and p in x["own"]:
-                new["claims"][i][p] = x["claims"][i].get(p, 0) - has(x, p)
-                new["rest"] = [[n - (k == i) * x["own"][p][i] for k, n in enumerate(r)] for r in new["rest"]]
-                new["young"][i] -= x["own"][p][4 + i]
-            elif not keeps:
-                new["spare"][p] = has(x, p)
+        fits, most = [], [has(x, p, ways[GRIP - 1]) for x in looks]
+        for k, way in enumerate(ways):
+            all_ = [has(x, p, way) for x in looks]
+            gains = [(x["claims"][i].get(p, 0) - looks[0]["claims"][i].get(p, 0), y[2] - all_[0][2]) for x, y in zip(looks[1:], all_[1:])]
+            if any(n >= 3 for _, n in gains) and all(got >= 0.9 * n - 2 for got, n in gains):
+                fits.append((sum(abs(got - n) for got, n in gains), k, all_))
+        best = min(fits, key=lambda f: f[:2])[2] if fits else [[0, 0, 0]] * len(looks)
+        for x, new, mine, top in zip(looks, out, best, most):
+            new["spare"][p] = top[0] - mine[0] + (x["own"].get(p, {"running": 0})["running"] if i != 1 else 0) * (1 if fits else GRIP)
+            if fits:
+                new["claims"][i][p] = x["claims"][i].get(p, 0) - mine[2]
+                new["rest"] = [[n - (j == i) * mine[0] for j, n in enumerate(r)] for r in new["rest"]]
+                new["young"][i] -= mine[1]
     return out
 
 
@@ -573,11 +597,18 @@ def _unseen(looks, left):
     """Do dead threads that Windows will not show come and go together with the kept programs, ours and others? Then a program may
     be holding those threads, and no driver can be blamed. Compared from look to look, because a holder may be
     letting go of earlier ones while it picks up new ones, and then the total stands still. And once over the whole
-    time against the ones that are left, because somebody else may have held the others and let go of them.
+    time against the ones that are left, because somebody else may have held the others and let go of them. (If old
+    ones of other programs went away meanwhile, their threads went with them.)
     Returns how many came along for each kept program: near 0 for a driver, near 1 for a holder. None: not known."""
     if any(x["unseen"] is None for x in looks):
         return None
-    said = [(looks[-1]["unseen"] - looks[0]["unseen"]) / float(left)] if left else []
+    old = [x["loose"] + x["off"] for x in looks]
+    said = [(looks[-1]["unseen"] - looks[0]["unseen"] + max(0, old[0] - old[-1])) / float(left)] if left else []
+    # Somebody who keeps the newest 1,000 threads lets go of an old one for each new one, so the total stands still. Then there are at least
+    # as many as we started, and old programs go away. (Those that were there at the first two looks. With a driver leak nothing goes away.)
+    gone = len((looks[0]["old"] & looks[min(1, len(looks) - 1)]["old"]) - looks[-1]["old"]) + max(0, looks[0]["off"] - looks[-1]["off"])
+    if gone >= 3 and min(x["unseen"] for x in looks) >= 0.5 * left:
+        said.append(0.5)
     for off in (0, 1):                                  # those that are off limits may be kept by somebody else. So once without them
         dead = [x["there"] + x["loose"] + off * x["off"] for x in looks]
         moves = [(dead[k + 1] - dead[k], looks[k + 1]["unseen"] - looks[k]["unseen"]) for k in range(len(looks) - 1)]
@@ -585,6 +616,9 @@ def _unseen(looks, left):
         if size >= 10:
             shaky = sum(abs(t) for _, t in moves) > 0.5 * size          # too many come and go to tell
             said.append(max(0.5 * shaky, sum(t if n > 0 else -t for n, t in moves if n) / float(size)))
+        big = [t / float(n) for n, t in moves if n >= 20]              # it can let go of many old ones at one moment. The other batches show it
+        if big and 2 * sum(1 for x in big if x >= 0.6) >= len(big):
+            said.append(0.5)
     return max(said) if said else None
 
 
@@ -614,7 +648,10 @@ def diagnose(keep=None, earlier=(), again=True):
         """The programs of this closer look are gone. Are those of the test before it gone, too?"""
         res.update(kind=kind, holders=list(holders))
         while True:
-            first = len(_held(earlier)[0])
+            first, refused = _held(earlier)
+            first = len(first)
+            if refused:
+                return unsure("Windows would not say what became of %d of the first test programs" % refused)
             if not first:
                 return res
             if time.time() - t_start >= SETTLE * (1 if first > 2 else 2):       # one or two: give those more time
@@ -650,14 +687,13 @@ def diagnose(keep=None, earlier=(), again=True):
         births = {p: born / 1e7 - EPOCH for p, born in live(born=True).items()}
         young, up, own = [p for p, born in births.items() if born > t_start - 60 and p not in every], parents(), {}         # and only the young ones: they end soon
         now, kept, rest = count()                       # somebody may be letting go this very moment: count twice
-        # who started those others? Each one's own: [dead ones with a claim on them, on their threads, both, running ones, and the first three again for the newest]
+        # who started those others? For each one: its dead ones (claims on it, on its threads, is it one of the newest) and how many still run
         for p in young:
             if up.get(p) in births:
-                own.setdefault(up[p], [0] * 7)[3] += 1
+                own.setdefault(up[p], {"dead": [], "running": 0})["running"] += 1
         for born, n, t, p in rest:
             if born is not None and births.get(p, born + 1) <= born:            # ids get reused: it has to be older than its child
-                add = [min(1, n), min(1, t), min(1, n) + min(1, t)]
-                own[p] = [x + y for x, y in zip(own.get(p, [0] * 7), add + [0] + [x * (time.time() - born < SETTLE + 1) for x in add])]
+                own.setdefault(p, {"dead": [], "running": 0})["dead"].append((n, t, time.time() - born < SETTLE + 1))
         least, most = ([f(x) for x in zip(_on(*early[:2]), _on(now, kept))] for f in (min, max))
         fresh, mine = [(p, hc) for p, hc in now if p in new], [(p, hc) for p, hc in now if p in ours]
         total = thread_objects()                        # threads that are dead and kept, less the ones seen on the test programs
@@ -666,7 +702,7 @@ def diagnose(keep=None, earlier=(), again=True):
                       "mine": _on(mine, kept), "running": len(young), "own": own, "off": sum(1 for r in rest if r[0] is None),
                       "rest": [[f(x) for x in zip(sums(early[2]), sums(rest))] for f in (min, max)],        # the claims on dead programs that are not ours
                       "young": sums([r for r in rest if r[0] is not None and time.time() - r[0] < SETTLE + 1]),
-                      "loose": sum(1 for r in rest if r[0] is not None and not r[1] and not r[2])})
+                      "loose": sum(1 for r in rest if r[0] is not None and not r[1] and not r[2]), "old": {r[0] for r in rest if r[0] is not None}})
         return _hangs_on(mine, kept)
 
     def once_more(good, slow):
@@ -680,7 +716,9 @@ def diagnose(keep=None, earlier=(), again=True):
         while True:
             time.sleep(1.0)
             still, refused = _held(batch)
-            first = len(still) if first is None else first
+            if first is None:
+                first = len(still)
+                held.extend(still)
             if refused:
                 return "Windows would not say what became of %d test programs" % refused, []
             if not still or time.time() - ended >= SETTLE:
@@ -711,10 +749,10 @@ def diagnose(keep=None, earlier=(), again=True):
             t_last = ended
             how = look(batch) or how
             seen = sum(1 for x in looks if x["new"])    # batches that were looked at
-            if seen < 3 and how != "reference":
+            if seen < 3:
                 continue                                # two batches can fit an innocent program by luck
             fits = _suspects(looks, how, was_running, cleared) if how in TABLE and not blind else []
-            if how == "reference" and (seen < 2 or 0.1 < (_unseen(looks, len(held)) or 0) < 0.8):
+            if how == "reference" and 0.1 < (_unseen(looks, len(held)) or 0) < 0.8:
                 continue                                # other programs' threads come and go, too. More test programs stand out from those
             if how == "reference" or blind or len(fits) == 1 and seen >= (3 if len(fits[0]) == 1 else 4):
                 break                                   # settled. More batches only while it is not
@@ -741,6 +779,8 @@ def diagnose(keep=None, earlier=(), again=True):
             res.update(kind="unclear", why="there is no handle on them that Windows shows me. That points at a driver, but I could not make sure that no program holds their threads")
         elif how == "reference" and hidden >= 0.3:
             res.update(kind="unclear", why="there is no handle on them that Windows shows me. But dead threads that it will not show me come and go together with them, so a program may be holding those")
+        elif how == "reference" and len(now) < 0.9 * len(kids):
+            res.update(kind="unclear", why="there is no handle on them that Windows shows me, which points at a driver. But only %d of %d stayed, and a driver would keep them all" % (len(now), len(kids)))
         elif how == "reference":
             res.update(kind="driver")
         elif how not in TABLE or blind:
@@ -881,17 +921,19 @@ def say_diagnosis(res):
         for g, pid, name in res["holders"][:1]:
             print("   It looks like %s [%d]." % (name, pid))
     elif res["kind"] == "program":
-        if res["shared"]:
+        if res["shared"] and any(g >= 0.9 * res["left"] for g, _, _ in res["holders"]):
+            print("   MORE THAN ONE program holds them. Each one is thrown away only after the last of these has let go of it:")
+        elif res["shared"]:
             print("   No single program holds them all. These share them, and together that is all of them:")
         elif len(res["holders"]) > 1:
-            print("   ONE of these programs is holding them, and I cannot tell which. At least one of them is innocent:")
+            print("   Each of these programs could be the one that holds them, and I cannot tell which. So some of them may be innocent:")
         for g, pid, name in res["holders"]:
             print("   %s: %s [%d] picked up %d new claims on %s in that time." % (
                 "Maybe" if len(res["holders"]) > 1 and not res["shared"] else "A PROGRAM is holding them", name, pid, g, what))
         print("   The gentle fix: close or restart %s. Windows throws the whole pile away" % ("those programs, one at a time" if len(res["holders"]) > 1 else "that one program"))
-        print("   the moment the holder closes. No reboot needed. If it comes back, that program has the bug.")
+        print("   the moment %s closes. No reboot needed. If it comes back, that program has the bug." % ("the last of them" if res["shared"] else "the holder"))
         if len(res["holders"]) > 1 and not res["shared"]:
-            print("   After each one, run  python zombie_alarm.py check.  Healthy means that was the one.")
+            print("   After each one, run  python zombie_alarm.py check -n 40.  Healthy means that was the one.")
     elif res["kind"] == "unclear":
         print("   Something is holding %s, and I cannot tell who. I will not guess." % what)
         if res["why"]:
@@ -900,7 +942,7 @@ def say_diagnosis(res):
             print("   Windows would not show me the list of open handles. An administrator prompt may help.")
         else:
             print("   It could be several programs with an uneven share, or a driver. Close programs one at a time and")
-            print("   run  python zombie_alarm.py check%s  after each. When it turns healthy, that was the one." % (" -n 40" if res["few"] else ""))
+            print("   run  python zombie_alarm.py check -n %d  after each. When it turns healthy, that was the one." % (200 if res["few"] else 40))
         print("   System Informer, run as administrator, can show every handle on a dead program.")
     elif res["how"] == "handle":
         print("   The handles on them sit in Windows' own System process [4]. No app lives there: a DRIVER")
@@ -911,8 +953,9 @@ def say_diagnosis(res):
         print("   Closing apps will not help. Next:  python zombie_alarm.py driver")
 
 
-def say_pile(dead, hs, others, maybe):
-    """What is on the books when the test itself is healthy. Returns the exit code."""
+def say_pile(dead, hs, others, maybe, off=0):
+    """What is on the books when the test itself is healthy. off: how many more a normal user may not look at.
+    Returns the exit code."""
     bare = sum(1 for d in dead if d["held_by"] == "loose")
     if hs:
         print("   No system wide leak. But %d dead programs are on the books. The best explanation:" % len(dead))
@@ -933,9 +976,13 @@ def say_pile(dead, hs, others, maybe):
     if bare >= 100:
         print("   %d dead programs have no handle on them that Windows shows me, and new ones are thrown away as they" % bare)
         print("   should be. Most likely they are left over from a driver leak that has stopped. They go at the next restart.")
-    if not hs and others < 100 and bare < 100:
+    much = len(dead) + off >= PILE
+    if off >= 100:
+        print("   %d %sdead programs are off limits to a normal user: they belong to Windows, a service or somebody else.%s" % (off, "more " if dead else "",
+            " With the others that is a pile, and I cannot see who keeps it. An administrator prompt may show more." if much else ""))
+    if not hs and others < 100 and bare < 100 and not much:
         print("   Healthy. %d dead programs are on the books right now, which is normal in small numbers." % len(dead))
-    return 1 if hs or others >= 100 or bare >= 100 else 0
+    return 1 if hs or others >= 100 or bare >= 100 or much else 0
 
 
 def cmd_who():
@@ -946,7 +993,7 @@ def cmd_who():
     res = diagnose()
     say_diagnosis(res)
     if res["kind"] in ("none", "slow"):
-        return say_pile(dead, *piles(dead))
+        return say_pile(dead, *piles(dead), off=len(denied))
     return 2 if res["kind"] == "unsure" else 1
 
 
@@ -1200,12 +1247,12 @@ def cmd_driver(known=False, info=None):
     for r in rows:
         if "microsoft" in r["company"].lower():
             continue
-        why = []
+        why = []                                        # a routine of the trace counts only for a driver that gets involved with programs at all
         if any(n in r["imports"] for n in WATCHES_STARTS):
             why.append("it is told about every program that starts")
         if "PsLookupProcessByProcessId" in r["imports"]:
             why.append("it looks programs up by id (which takes a claim it must give back)")
-        hit = sorted(wanted & set(r["imports"]))
+        hit = sorted(wanted & set(r["imports"])) if why else []
         if hit:
             why.append("it uses %s, the maker of the EXTRA tag above" % ", ".join(hit))
         mine = [t for t in r["tags"] if t in carried]
@@ -1233,17 +1280,17 @@ def cmd_driver(known=False, info=None):
         return 0
     if not suspects:
         print("\nWHAT TO DO: a driver is holding them, but none of the ones I can read stands out. Install the newest")
-        print("drivers for this PC, restart, and run  python zombie_alarm.py check  again.")
+        print("drivers for this PC, restart, and run  python zombie_alarm.py check -n 40")
         return 1
     if any(x[3] for x in suspects):
         print("\nWHAT TO DO: start with the TOP SUSPECT.")
     else:
         print("\nWHAT TO DO: nothing points at one of these. Go down the list, one at a time.")
-    print("   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check")
+    print("   1. Look for a newer driver first, install it, and run  python zombie_alarm.py check -n 40")
     print("   2. No newer one, or no change? If nothing you use depends on its device (a graphics chip with no")
     print("      monitor on it, a gadget you unplugged), disable that device in Device Manager and check again.")
     print("      Never disable what your screen, your disks or your network run on.")
-    print("If the answer flips to healthy, you found it: tell its maker. If not, switch the device back on and")
+    print("If all 40 are thrown away then, you found it: tell its maker. If not, switch the device back on and")
     print("try the next one. What already piled up only goes away with a restart: nothing can safely take a")
     print("claim back from a driver.")
     return 1
@@ -1312,8 +1359,8 @@ def _alarm_look(args, home, log):
         first = list(kids)
         word, held, more, why = leak_test(6, 3.0)
         kids += more
-        if word != "LEAKING" and _held(first)[0]:
-            word = "LEAKING"                    # whatever became of the new ones, some of the first are still there. Look closer
+        if held or any(_held(first)):
+            word = "LEAKING"                    # some of the first or some of the new ones are still there. The closer look tells a leak from a slow one
     try:
         with open(state_file, encoding="utf-8") as f:
             state = json.load(f)
@@ -1357,18 +1404,18 @@ def _alarm_look(args, home, log):
                         "Windows has stopped throwing closed programs away.\n\n"
                         "The PC will get slower the longer it stays on.\n\n"
                         + {"driver": "A DRIVER is holding them, so closing apps will not help.",
-                           "program": ("ONE of these programs is holding them, and I could not tell which: %s. Close or restart one, then test again." if one_of
+                           "program": ("Each of these programs could be the one that holds them, and I could not tell which: %s. Close or restart one, then test again." if one_of
                                        else "A PROGRAM is holding them: %s. Closing or restarting it frees them.") % who,
                            "unclear": "Something is holding them, and I could not tell what."}[kind])
-    dead, _denied, _now, _fresh = dead_pile()
-    if len(dead) >= 1000:
-        hs, others, _maybe = piles(dead, floor=1000)
-        loose = lambda: sum(1 for d in dead if d["held_by"] == "loose")
+    dead, denied, _now, _fresh = dead_pile()
+    if len(dead) + len(denied) >= PILE:
+        hs, others, _maybe = piles(dead, floor=PILE)
+        loose = lambda: sum(1 for d in dead if d["held_by"] == "loose") + len(denied)
         big = {h["pid"] for h in hs}
-        if big or others + loose() >= 1000:     # look twice here too
+        if big or others + loose() >= PILE:     # look twice here too
             time.sleep(5.0)
-            dead, _denied, _now, _fresh = dead_pile()
-            hs, others, _maybe = piles(dead, floor=1000)
+            dead, denied, _now, _fresh = dead_pile()
+            hs, others, _maybe = piles(dead, floor=PILE)
             again = [h for h in hs if h["pid"] in big] or hs            # it may take the second look to see whose pile it is
             if again:
                 h, too = again[0], len(again[0]["rivals"])
@@ -1378,7 +1425,7 @@ def _alarm_look(args, home, log):
                             "The PC will get slower the longer they are kept.\n\n"
                             "Close or restart it. If it was the one, they are gone at once." % (
                                 h["count"], h["name"], "it may be the one keeping them" if too else "it is most likely the one keeping them", more))
-            if others + loose() >= 1000:
+            if others + loose() >= PILE:
                 others += loose()
                 return tell("pile", "A PILE: %d dead programs, held by something I cannot name" % others,
                             "%d closed programs are still on Windows' books, and something keeps them. I could not tell what.\n\n"
@@ -1395,13 +1442,13 @@ def cmd_doctor(args):
     out = {"test": word, "held": len(held), "n": max(args.n, len(kids)), "kind": "none", "how": "", "culprits": []}
     if word == "healthy":
         dead, denied, _, _fresh = dead_pile()
-        out["pile"] = len(dead)
+        out.update(pile=len(dead), off_limits=len(denied))
         hs, others, maybe = piles(dead)
         if hs:
             out.update(kind="hoarder", how=hs[0]["how"], culprits=hs)
-        elif others >= 100 or sum(1 for d in dead if d["held_by"] == "loose") >= 100:
+        elif others >= 100 or sum(1 for d in dead if d["held_by"] == "loose") >= 100 or len(dead) + len(denied) >= PILE:
             out.update(kind="unclear", how="pile", maybe=maybe)
-        code = say_pile(dead, hs, others, maybe)
+        code = say_pile(dead, hs, others, maybe, len(denied))
     elif not held:
         print("   No clear answer. Try again in a minute.")
         code = 2
@@ -1415,11 +1462,11 @@ def cmd_doctor(args):
             cmd_driver(known=True, info=out)
         code = {"none": 2, "unsure": 2, "slow": 0}.get(res["kind"], 1)
         if res["kind"] in ("none", "slow"):             # new ones are fine. And the old ones?
-            dead = dead_pile()[0]
+            dead, denied = dead_pile()[:2]
             hs, others, maybe = piles(dead)
-            out.update(pile=len(dead), hoarders=hs)
-            if hs or others >= 100 or sum(1 for d in dead if d["held_by"] == "loose") >= 100:
-                code = say_pile(dead, hs, others, maybe)
+            out.update(pile=len(dead), off_limits=len(denied), hoarders=hs)
+            if hs or others >= 100 or sum(1 for d in dead if d["held_by"] == "loose") >= 100 or len(dead) + len(denied) >= PILE:
+                code = say_pile(dead, hs, others, maybe, len(denied))
     if args.json:
         print("JSON " + json.dumps(out))
     return code
@@ -1474,20 +1521,28 @@ def main():
     ap.add_argument("--wait", type=float, default=3.0, help="seconds to give Windows to throw them away (default 3)")
     ap.add_argument("--quiet-hours", type=float, default=12.0, help="alarm: do not repeat the box for this long (default 12)")
     ap.add_argument("--demo", type=float, default=0, metavar="SECONDS", help="alarm: just show what the box looks like")
-    ap.add_argument("--json", action="store_true", help="doctor and check: also print the verdict as one JSON line")
+    ap.add_argument("--json", action="store_true", help="doctor, check and count: also print the answer as one JSON line")
     ap.add_argument("--quick", action="store_true", help="doctor: skip the 15 second driver hunt")
     args = ap.parse_args()
     if not 1 <= args.n <= 500 or not 0.5 <= args.wait <= 60:
         ap.error("-n must be 1 to 500 and --wait 0.5 to 60")
+    if args.json and args.command not in ("doctor", "check", "count"):
+        ap.error("--json works with the doctor, check and count")
     k32.SetPriorityClass(k32.GetCurrentProcess(), 0x40)         # idle priority: never compete with a game
     if args.command == "check":
         word, held, kids, why = leak_test(args.n, args.wait)
-        say_test(word, held, kids, args.n, args.wait, why)
+        slow = bool(held) and len(kids) == args.n >= MANY                       # so many, and not all of them gone. Slow ones get their time
+        say_test("they get %.0f s" % max(SETTLE, args.wait) if slow else word, held, kids, args.n, args.wait, "" if slow else why)
+        if slow:
+            time.sleep(max(0.0, SETTLE - args.wait))
+            held, refused = _held(kids)
+            word = "unsure" if refused else "LEAKING" if held else "healthy"
+            print("          after %.0f s: %d of %d still held  ->  %s%s" % (max(SETTLE, args.wait), len(held), args.n, word, " (somebody was only slow to let go)" if word == "healthy" else ""))
         if args.json:
             print("JSON " + json.dumps({"test": word, "held": len(held), "n": args.n}))
         return {"healthy": 0, "LEAKING": 1}.get(word, 2)
     if args.command == "count":
-        return cmd_count()
+        return cmd_count(args.json)
     if args.command == "who":
         return cmd_who()
     if args.command == "driver":

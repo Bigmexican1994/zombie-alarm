@@ -25,7 +25,8 @@ the weakest kind of handle there is on EVERY cmd.exe that starts on the PC, your
                                        THIS script keeps them. The parent must never be blamed
 
     python bugs.py flock 20            innocent, too, as long as somebody else holds the test programs: starts 20
-                                       programs of its own every 20 seconds, and keeps those
+                                       programs of its own every 20 seconds, and keeps those, with one handle on
+                                       each or with two (it flips a coin when it starts)
 
     python bugs.py bystander 40        NOT a bug: an innocent, busy program. It opens bursts of up to 40
                                        handles to itself and to its own thread at random moments and
@@ -82,10 +83,14 @@ def own_proc(n):
 
 def flock(n):
     """n new children every 20 seconds, all kept. Whoever only counts new claims takes this one for the culprit."""
-    said = False
+    import _winapi
+    said, me, two = False, _winapi.GetCurrentProcess(), random.random() < 0.5
     while True:
-        KEPT.extend([subprocess.Popen([CMD, "/d", "/c", "exit"], creationflags=NO_WINDOW,
-                                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for _ in range(n)])
+        new = [subprocess.Popen([CMD, "/d", "/c", "exit"], creationflags=NO_WINDOW,
+                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for _ in range(n)]
+        KEPT.extend(new)
+        if two:
+            KEPT.extend(_winapi.DuplicateHandle(me, int(p._handle), me, 0, False, 2) for p in new)          # 2: the same rights
         if not said:
             print("ARMED %d" % os.getpid(), flush=True)
             said = True

@@ -74,7 +74,7 @@ If there is no handle on them, and Windows' own count of dead threads did not ri
 |---|---|---|
 | healthy | Closed programs are thrown away as they should be | Nothing. Something else is slow |
 | a PROGRAM is holding them | It names the program, or the programs if several share the leak | Close or restart it. The pile goes at once, no reboot |
-| ONE of these programs | More than one fits, and it cannot tell which. At least one on the list is innocent | Close one, check again |
+| Each of these programs could be the one | More than one fits, and it cannot tell which. Some of them may be innocent | Close one, check again |
 | a HOARDER, most likely | One program sits on its own closed children. The best fit, not proof | Close it and count again |
 | a DRIVER is holding them | Closing apps will not help. You get a ranked list of drivers | Update the top one, check again |
 | a pile held by somebody | Old closed programs are kept, new ones are not. It lists who could be it | Close one and count again, or restart |
@@ -86,14 +86,14 @@ If there is no handle on them, and Windows' own count of dead threads did not ri
 | Command | What it does | Time |
 |---|---|---|
 | `python zombie_alarm.py` | The doctor. Goes as deep as it needs to | 7 s healthy, up to two minutes with a leak. Up to four when the first try cannot tell who |
-| `... check` | The 3 second test only, with 6 programs. `check -n 40` also finds a leak that keeps only some | 3 s |
+| `... check` | The 3 second test only, with 6 programs. `check -n 40` also finds a leak that keeps only some, and `check -n 200` one that keeps very few. With 30 or more it gives slow ones 15 seconds to let go, and then it is healthy or LEAKING | 3 to 35 s |
 | `... count` | How many dead programs there are, what they were, who started them | 1 s |
 | `... who` | A program or a driver? Names the program | 7 s to two minutes |
 | `... driver` | The kernel memory traces and the ranked list of drivers. On a healthy PC it says to touch nothing | 3 to 50 s |
 | `... alarm` | For the scheduled task | 4 s |
 | `... selftest` | Fakes a leak with the script itself as the culprit and checks that every step calls it right | 25 s |
 
-Exit codes, for scripts: 0 healthy, 1 leaking or piling up, 2 could not tell, 3 cannot run on this PC. `--json` adds the answer as one line of JSON.
+Exit codes, for scripts: 0 healthy, 1 leaking or piling up, 2 could not tell, 3 cannot run on this PC. For `count` a pile starts at 1,000. The doctor, `check` and `count` take `--json`, which adds one line: the word `JSON`, a space, and the answer.
 
 ## The alarm
 
@@ -104,7 +104,7 @@ powershell -ExecutionPolicy Bypass -File install-alarm.ps1
 That adds a scheduled task for your user, without admin rights, that runs the 3 second test every 15 minutes with no window. It opens one box if:
 
 - some of its closed test programs are still there after 3 seconds and again 8 seconds later, and the closer look finds that they are kept for good. One of six is enough to look closer, or
-- 1,000 or more closed programs are kept, in two looks: by the program that started them, or by something it cannot name.
+- 1,000 or more closed programs are kept, in two looks: by the program that started them, or by something it cannot name. The ones that are off limits to a normal user count, too.
 
 Then it stays quiet about that for 12 hours. It skips a run while a full screen game or a presentation is up. Everything else, errors included, only goes to `%LOCALAPPDATA%\zombie-alarm\alarm.log`. See the box with `python zombie_alarm.py alarm --demo 5`.
 
@@ -139,7 +139,7 @@ Somebody else ran into the same driver and traced it with a kernel debugger, all
 
 1. Every piece of kernel memory carries a 4 letter tag that says who made it, and Windows shows a normal user the count for each tag. The tool starts 150 tiny programs, lets them exit, and looks for tags that grew by a whole number of records for each program that stayed. It does that twice and keeps what repeats.
 2. Four of those tags are simply what a dead program costs. A tag whose text sits inside one of Windows' own files belongs to Windows and blames nobody. What is left is the trace.
-3. Some of that memory is made by Windows on behalf of a driver, by one known routine. Which routines a driver uses is plain text inside its file. So the tool reads the file of every loaded driver and ranks the ones that are not Microsoft's, are told about program starts, and use that routine. It also looks up which device each driver runs.
+3. Some of that memory is made by Windows on behalf of a driver, by one known routine. Which routines a driver uses is plain text inside its file. So the tool reads the file of every loaded driver and ranks the ones that are not Microsoft's, use that routine, and are told about program starts or look programs up by their id. Using the routine alone proves nothing. It also looks up which device each driver runs.
 
 A driver that leaves no memory of its own leaves no trace. Then the tool says so, marks nobody, and gives you the list to go down one at a time.
 
@@ -154,8 +154,11 @@ It will not rip the dead programs away, and nothing can do that safely for a dri
 
 ## Limits
 
-- Tested on **one PC and one virtual machine**, both Windows 11 (builds 26300 and 26100). GitHub also plants every program bug once on Windows Server 2022 and 2025, with Python 3.8 and 3.13, at every change. Windows 10 is untested.
+- Tested on **one PC and one virtual machine**, both Windows 11 (builds 26300 and 26100). GitHub also plants every program bug once on Windows Server 2022 and 2025, with Python 3.8 and 3.13, at every change. One wrong answer there fails the check, and so do more than two times "cannot tell", because those machines stall now and then. Windows 10 is untested.
 - Windows hides from a normal user which dead program a claim is on. So a holder is found by what it gains during the test. For a pile that is already there and not growing, the answer is a best fit, and it says so.
+- The doctor calls a PC healthy when 30 of 30 test programs are thrown away. A leak that keeps 1 in 10 gets past that 1 time in 24, and one that keeps 1 in 20 about 1 time in 5. `check -n 200` finds those, too.
+- An innocent program that keeps many programs is told apart when it started them itself. If a helper starts them for it, and that goes on during the test, it can be named next to the guilty one.
+- Windows does not show every dead thread. A program that keeps a fixed number of the newest hidden ones looks like a driver, unless old dead programs go away during the test.
 - If several programs hold unequal shares of everything that starts, it may name the biggest one first. Fix that one and run it again.
 - Holding a closed program for more than 15 seconds counts as a leak. So a program that is slower than that gets named, too.
 - When many other programs start and end every second, it often says that it cannot tell. With that much going on luck could decide, so it names nobody. Try again when the PC is calmer.
