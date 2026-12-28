@@ -167,11 +167,14 @@ It will not rip the dead programs away, and nothing can do that safely for a dri
 - If a driver keeps everything and a program holds a few of them as well (up to 1 in 10), only the driver is named.
 - More than 1,000 programs that all close within a few seconds, on a PC where something is slow to let go, can set off the alarm's box about a pile. Run `count` a minute later.
 - `doctor` looks at an old pile only once. A program that takes some seconds to let go of the programs it started, and starts a hundred or more in that time, is called a hoarder then. Run `count` a few times: a number that does not climb is no leak.
-- If Windows itself started the programs of an old pile, it can list System [4] as the likely holder. You cannot close that one. Restart the PC.
-- With `--json`, `test` is what the quick test saw first and `kind` is the final answer. `slow` and `none` mean no leak, even with a program listed.
+- If Windows itself started the programs of an old pile, the doctor and the alarm's box can both call System [4] the likely holder and say "close it". You cannot close that one. Restart the PC.
+- In a script, go by the exit code. The JSON alone can look better than it is: `kind` is about new programs only, so `slow` can come with an old pile (then `hoarders` or `pile` shows it, and the exit code is 1), and `none` with `test` at `unsure` means that there was no answer at all (exit code 2).
+- "Healthy" means that new programs are thrown away. An old pile only counts from about 100 that somebody holds, or 100 that nobody seems to hold, or 1,000 in all. Below that the doctor says healthy and shows the number. From 100 on, the ones that are off limits get a line of their own.
+- An innocent program that takes a handle on the parent of everything that starts, and keeps it for a minute, looks just like a holder. Next to a leak that several programs share, it can be named instead of them. Nothing on the test PC does that. If the program that it names makes no sense to you, close it and check again before you blame it.
 - Windows' own System process has thousands of handles to programs on a healthy PC. So for an old pile it always could be the holder, and that proves nothing. The tool says so.
 - It needs a turn on the processor. With every core flat out for 10 seconds straight, its test programs cannot finish. Then it says "no clear answer" instead of guessing.
 - The table that turns a memory tag into a kernel routine has one entry so far (`D2d`). Additions are welcome.
+- A driver counts as marked when the 4 letters of the tag stand anywhere in its file. So an innocent one can get the TOP SUSPECT mark by chance, when the letters are part of a longer word.
 - "Not Microsoft's" is read from the version text inside the file, not from its signature.
 - "Who started them" is matched by id, and ids get reused. It is a hint.
 - The planted drivers were written by the same hands as the tool. The one real driver leak was found by hand, before the tool existed.

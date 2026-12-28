@@ -37,7 +37,7 @@ A trial only counts as right if the quick test says the right word, the tool the
 
 The limits are exact (Clopper-Pearson, one sided), with both machines pooled. 12 right out of 12 does not prove 100%. It proves at least 77.9%.
 
-**Not right:** 5. Each time it said that it cannot tell, and named nobody. They count as misses, because the right answer was there to be found:
+**Not right:** 5. Each time it said that it cannot tell, and named nobody. They count as misses, because the right answer was there to be found. (The reasons are quoted from the tool's own output. That output is not in the raw files, because it lists what was running on that PC.)
 
 - Real PC, trial 9. Planted: a program hoarding its own dead children. It named nobody. Its reason: *9 running programs hold enough claims for all or most of them.* The real one was first on that list.
 - Real PC, trial 12. Planted: the same, half and half. It named nobody. Its reason: *21 running programs hold enough claims for all or most of them.* The real one was first on that list.
@@ -51,7 +51,7 @@ The limits are exact (Clopper-Pearson, one sided), with both machines pooled. 12
 
 ## Why some of these bugs are so odd
 
-An earlier version scored 480 of 480 on nine kinds of planted bug, and it still had real holes. A second AI model was asked to break it, over and over, and every problem that it reported was tried out before anything was changed. In twelve rounds it reported 94, and nearly all of them turned out to be real. It never ran out: the last round brought up eight more. None of those was a wrong name on an ordinary PC, so the tool stayed as it is, and what is left of them is under Limits in the README. Among them: a program that kept only a *side* thread was invisible, so an innocent driver got the blame. Two programs that shared a leak confused it. A program that was only slow to let go was called a leak. An innocent program that let go after 14 seconds was named next to the real one, every time. So was one that keeps the programs it started itself, now and then. A leak that keeps one in four got past the quick look 1 time in 6.
+An earlier version scored 480 of 480 on nine kinds of planted bug, and it still had real holes. A second AI model was asked to break it, over and over, and every problem that it reported was tried out before anything was changed. In thirteen rounds it reported 101, and nearly all of them turned out to be real. It never ran out: the last two rounds brought up fifteen more. One of those is a wrong name, and it takes a kind of program that was not found on the PC these numbers come from (see the end of the next part). So the tool stayed as it is, and what is left of them is under Limits in the README. Among them: a program that kept only a *side* thread was invisible, so an innocent driver got the blame. Two programs that shared a leak confused it. A program that was only slow to let go was called a leak. An innocent program that let go after 14 seconds was named next to the real one, every time. So was one that keeps the programs it started itself, now and then. A leak that keeps one in four got past the quick look 1 time in 6.
 
 All 480 tests had passed because none of them asked about those things. So every hole became a planted bug or a check of its own (`tests/cases.py`), the tool was fixed, and everything on this page was measured again from zero on the fixed version. The lesson is worth more than the number: a perfect score only covers the questions that were asked.
 
@@ -88,9 +88,11 @@ a driver that keeps their threads            99.9%     0.0%     0.1%   0.00%    
 
 *A list* means it said "one of these, and I cannot tell which", and the guilty one was on that list. *Innocent* is the strict count: the name of an innocent program came up at all, even on such a list. Before this was fixed, one of these rows named an innocent program in 4 out of 100, and two of them were wrong every time.
 
+**One wrong name is still open.** Picture an innocent program that takes a handle on the *parent* of every program that starts, and keeps it for a minute. It gains exactly as many claims as a holder would. On 200 made up PCs with such a program and a leak that three others share, the innocent one was named 117 times. With a leak that two share it was 9 times, and with a holder that Windows does not show at all, 126. Next to a single holder it mostly ended on the "one of these" list. On the real PC above, 200 programs were started and nothing took a handle on their parent. How common such a program is elsewhere, nobody knows.
+
 ## False alarms
 
-With nothing planted, 630 test programs were started and 0 were still held after 3 seconds. So on a healthy PC the chance that one closed test program is still held by then is at most 0.47% (95% confidence). One that is still held opens no box. It makes the alarm look closer, and only what is kept for good counts then. In the blind trials a healthy PC was called healthy 21 of 21 times.
+With nothing planted, 630 test programs were started and 0 were still held after 3 seconds. So on a healthy PC the chance that one closed test program is still held by then is at most 0.47% (95% confidence), if each one stands for itself. They came in 21 runs of 30, and one delay can hit a whole run. Counted that way, all that is proven is that at most 13% of the runs would see one. One that is still held opens no box. It makes the alarm look closer, and only what is kept for good counts then. In the blind trials a healthy PC was called healthy 21 of 21 times.
 
 ## Finding the driver (virtual machine only)
 
