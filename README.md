@@ -199,6 +199,7 @@ It does not remove the dead programs, and nothing can do that safely for a drive
 ## Standing on
 
 - Bruce Dawson, [Zombie Processes are Eating your Memory](https://randomascii.wordpress.com/2018/02/11/zombie-processes-are-eating-your-memory/), and his FindZombieHandles, which names programs that leak handles.
+- Aaron Margosis, [ZombieFinder](https://github.com/AaronMargosis/ZombieFinder), which lists the zombies already on a PC and the programs that keep them.
 - Raymond Chen, [Why are there all these processes lingering near death](https://devblogs.microsoft.com/oldnewthing/20150918-00/?p=91561).
 - [windows-zombie-process-leak](https://github.com/yzx-deepseek/windows-zombie-process-leak), the same AMD bug traced to its line of code.
 - [System Informer](https://github.com/winsiderss/systeminformer/discussions/1505), where a zombie with no handles is traced to a faulty driver.
