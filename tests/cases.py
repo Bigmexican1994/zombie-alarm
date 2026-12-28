@@ -4,9 +4,10 @@ Every one of these is a mistake an earlier version really made. A second AI mode
 it found them. simulate.py asks "how often can luck fool it". This asks "do the old mistakes stay fixed".
 Takes a few seconds. Starts nothing, needs no admin. Exits with 1 when one of them is back."""
 import collections, contextlib, io, json, os, random, sys, tempfile
+from unittest.mock import patch
 import simulate as s
 z, F, failed = s.z, s.FOREVER, []
-real = {n: getattr(z, n) for n in ("_spawn", "_held", "claims_by_owner", "live", "kept_threads", "time", "thread_objects", "live_threads", "leak_test", "diagnose", "dead_pile", "piles", "_box", "fingerprint", "scan_modules", "devices_for")}
+real = {n: getattr(z, n) for n in ("_spawn", "_held", "claims_by_owner", "parent_handles", "parents", "live", "kept_threads", "time", "thread_objects", "live_threads", "leak_test", "diagnose", "dead_pile", "piles", "_box", "fingerprint", "scan_modules", "devices_for")}
 
 
 def check(name, good, said):
@@ -17,9 +18,10 @@ def check(name, good, said):
 def ask(pc, first=6):
     """The closer look, on this made up PC. Returns (kind, who was named: guilty numbers, or INNOCENT, shared)."""
     pc.plug()
+    parent_start = z.parent_handles()
     kids = pc.spawn(first)
     pc.sleep(3)
-    r = z.diagnose(earlier=kids)
+    r = z.diagnose(earlier=kids, parent_start=parent_start)
     return r["kind"], tuple(sorted((pc.guilty.index(p) if p in pc.guilty else "INNOCENT" for _, p, _ in r["holders"]), key=str)), r["shared"]
 
 
@@ -130,7 +132,7 @@ def alarm(reads, still, pile=(), piles=((), 0), some=0, off=0, says=None):
     kids, boxes, log, looked, reads, again = [(1, 1)] * 6, [], [], [], list(reads), []
     z.leak_test = lambda n=6, wait=3.0, keep=None: (reads[0], [(1, 2)] * {"LEAKING": 6, "unsure": some, "healthy": 0}[reads.pop(0)], list(kids), "")
     z._held = lambda k: ([(1, 2)] if still else [], 0)
-    z.diagnose = lambda earlier=(): looked.append(1) or says or {"kind": "unclear", "how": "process", "holders": [], "shared": False, "few": True, "why": "6 stayed"}
+    z.diagnose = lambda earlier=(), parent_start=-1: looked.append(1) or says or {"kind": "unclear", "how": "process", "holders": [], "shared": False, "few": True, "why": "6 stayed"}
     z.dead_pile = lambda: (list(pile), list(range(off)), {}, 0)
     z.piles = lambda dead, floor=100: ([], len(dead) if piles[0] else 0, []) if again.append(1) or len(again) == 1 else (list(piles[0]), piles[1], [])
     z._box = lambda title, text, seconds=0: boxes.append(text)
@@ -169,7 +171,7 @@ def main():
     z._held = lambda kids: (still(kids)[0], 1 if kids[:1] == first[:1] and len(kids) == 6 else 0)
     r = z.diagnose(earlier=first)
     check("Windows will not say what became of one of the first six: that is not healthy", r["kind"] == "unsure", r)
-    real_diagnose, z.diagnose = z.diagnose, lambda earlier=(): {"kind": "none", "holders": [], "shared": False}
+    real_diagnose, z.diagnose = z.diagnose, lambda earlier=(), parent_start=-1: {"kind": "none", "holders": [], "shared": False}
     got = [s.one(random.Random(3), *how)[0] for how in (([(1.0, F, 0)], [], "hidden threads"), ([], [], "programs"), ([], ["driver"], "nothing"), ([], ["driver"], "bare threads"))]
     z.diagnose = real_diagnose
     check("simulate.py does not call an all clear right when somebody keeps hidden threads, when nobody can see the holder, or when it is a driver", got == ["WRONG"] * 4, got)
@@ -228,7 +230,7 @@ def main():
         got.append((r["kind"], [p for _, p, _ in r["holders"] if p != 101]))
     check("a slow one that grabs 1 in 10 and lets all of them go: nobody innocent is named for it", not any(names for _, names in got), got)
     two = {"kind": "program", "holders": [(30, 101, "a"), (30, 102, "b")], "shared": False}
-    real_diagnose, z.diagnose, got = z.diagnose, lambda earlier=(): two, []
+    real_diagnose, z.diagnose, got = z.diagnose, lambda earlier=(), parent_start=-1: two, []
     for two["shared"] in (False, True):
         got.append(s.one(random.Random(3), [("1 of 2", F, 0), ("2 of 2", F, 0)], [0, 1])[0])
     z.diagnose = real_diagnose
@@ -254,6 +256,210 @@ def main():
     check("one keeps 1 in 10 and lets the rest go: a leak, no driver is blamed", got <= {("unclear", (), False), ("program", (0,), False)} and ("unclear", (), False) in got, got)
     got = {ask(s.FakePC(r, [(1.0, 8, 0.03)]))[0] for r in many}
     check("one or two of all are kept for good: that is not called harmless", got <= {"unclear", "slow"} and "unclear" in got, got)
+    class Watcher(s.FakePC):
+        """One extra handle on the running parent for every test program started."""
+        def parent_handles(self):
+            return len(self.held)
+
+        def claims(self):
+            p, t, b = super().claims()
+            p[207] += self.parent_handles()
+            b[207] += self.parent_handles()
+            return p, t, b
+
+    class Glance(s.FakePC):
+        """The same, but it lets go of the parent after five seconds. That must not cost the holder its name."""
+        def __init__(self, *a):
+            super().__init__(*a)
+            self.seen = []
+
+        def spawn(self, n, keep=None, **k):
+            batch = super().spawn(n, keep, **k)
+            self.seen += [self.now - self.pace * (n - 1 - i) for i in range(n)]
+            return batch
+
+        def parent_handles(self):
+            return 6 + sum(t + 5 > self.now for t in self.seen)
+
+        def claims(self):
+            p, t, b = super().claims()
+            p[207] += self.parent_handles()
+            b[207] += self.parent_handles()
+            return p, t, b
+
+    got = [ask(Glance(random.Random(i), [(1.0, F, 0)]))[1] for i in range(40)]
+    check("a monitor that lets go of the parent after five seconds does not hide the holder", set(got) <= {(), (0,)} and sum(a == (0,) for a in got) >= 24, got)
+    split = [("%d of 3" % i, F, 0) for i in (1, 2, 3)]
+    got = {ask(Watcher(random.Random(i), split)) for i in range(10)}
+    check("a monitor holds the parent while three others share the leak: no name", got == {("unclear", (), False)}, got)
+    class Busy(Watcher):
+        """And one on every other new program, too, for good. So it gains far more than this script alone can explain."""
+        def claims(self):
+            p, t, b = super().claims()
+            more = sum(x[0] <= self.now for x in self.strange)
+            p[207] += more
+            b[207] += more
+            return p, t, b
+
+    got = {ask(Busy(random.Random(i), []))[1] for i in range(150)}
+    check("a monitor that watches everything on a busy PC is not taken for a holder that nobody can see", got == {()}, got)
+    got = [ask(Watcher(random.Random(i), [(1.0, F, 0)], "threads"))[1] for i in range(10)]
+    check("watching the parent does not hide a thread holder", (0,) in got and set(got) <= {(), (0,)}, got)
+    def quiet(pc):
+        pc.rush, pc.burst, pc.takes_off, pc.strange = 0, F, F, []
+        pc.wild, pc.busy = {p: 0 for p in pc.wild}, {p: 0 for p in pc.busy}
+        pc.pace, pc.look, pc.began = 0.04, 0.2, pc.now
+        return pc
+
+    class TwoMonitors(Glance):
+        """One keeps every handle on the parent. The other lets go after five seconds."""
+        def parent_handles(self):
+            return super().parent_handles() + len(self.held)
+
+        def claims(self):
+            p, t, b = super().claims()
+            short = super().parent_handles()
+            for row in (p, b):
+                row[207] -= short
+                row[208] += short
+            return p, t, b
+
+    class Flush(Watcher):
+        """The monitor clears its list just as Windows finishes counting its handles."""
+        cleared = False
+
+        def spawn(self, n, keep=None):
+            batch = super().spawn(n, keep)
+            self.until = self.now + z.SETTLE
+            return batch
+
+        def parent_handles(self):
+            return 0 if self.cleared else len(self.held)
+
+        def claims(self):
+            tables = super().claims()
+            self.cleared = self.now >= self.until
+            return tables
+
+    class Own(Watcher):
+        """An unseen holder has a quarter. A monitor watches that many parents and keeps its own children, too."""
+        def parent_handles(self):
+            return len(self.held) // 4
+
+        def rest(self):
+            return [(i / 2, 1, 0, 207) for i in range(int(2 * self.began), int(2 * self.now))]
+
+        def claims(self):
+            p, t, b = super().claims()
+            for row in (p, b):
+                row[101] -= self.parent_handles()        # the unseen holder has these instead
+                row[207] += len(self.rest())
+            return p, t, b
+
+    class Boundary(s.FakePC):
+        """Three of a bystander's children pass the cutoff during the last count."""
+        born = None
+
+        def spawn(self, n, keep=None):
+            batch = super().spawn(n, keep)
+            if n == 20:
+                self.born = self.now - 0.4
+            return batch
+
+        def rest(self):
+            return [] if self.born is None else [(self.born, 1, 0, 207)] * 3
+
+        def claims(self):
+            p, t, b = super().claims()
+            for row in (p, b):
+                row[207] += len(self.rest())
+            return p, t, b
+
+        def all_threads(self):
+            if self.born and self.now - self.born >= z.SETTLE:
+                self.sleep(0.4)
+            return super().all_threads()
+
+    class Falling(s.FakePC):
+        """One program drops 45 handles on the script. A monitor takes one per child, now or on the retry."""
+        retry = dim = False
+
+        def parts(self):
+            n = len(self.held)
+            start = 6 + sum(z.BATCHES) if self.retry else 0
+            return max(0, n - start), 45 if n <= 6 or start and start <= n < start + 60 else 0
+
+        def parent_handles(self):
+            if self.dim and len(self.held) == 16:
+                self.dim = False
+                return None
+            return sum(self.parts())
+
+        def claims(self):
+            p, t, b = super().claims()
+            for row in (p, b):
+                for pid, n in zip((207, 208), self.parts()):
+                    row[pid] += n
+            return p, t, b
+
+    for retry, dim in ((False, False), (False, True), (True, False)):
+        pc = quiet(Falling(random.Random(1), []))
+        pc.retry, pc.dim = retry, dim
+        got = ask(pc)
+        check("an earlier drop cannot hide a monitor (retry %s, one hidden reading %s)" % (retry, dim), got == ("unclear", (), False), got)
+    pc = quiet(Glance(random.Random(1), [(1.0, F, 0)]))
+    pc.pace = 0.02
+    pc.plug()
+    start, first = z.parent_handles(), pc.spawn(6)
+    pc.sleep(1)
+    r = z.diagnose([], first, parent_start=start)
+    check("selftest lets a five second monitor finish", r["kind"] == "program" and [p for _, p, _ in r["holders"]] == [101], r["kind"])
+
+    class Repeat(s.FakePC):
+        """The observer owns every other new handle on us. Older handles close until the extra 80."""
+        def parent_handles(self):
+            return max(53, len(self.held) // 2)
+
+        def claims(self):
+            p, t, b = super().claims()
+            n = len(self.held) // 2
+            for row in (p, b):
+                row[102] -= n                              # the other real holder is hidden
+                row[207] += n
+                row[208] += max(0, 53 - n)
+            return p, t, b
+
+    class Fixed(Watcher):
+        def parent_handles(self):
+            return min(20, max(0, len(self.held) - 6))
+
+    pair = [("1 of 2", F, 0), ("2 of 2", F, 0)]
+    got = [ask(quiet(cls(random.Random(1), pair))) for cls in (Repeat, Fixed)]
+    check("the extra 80 count new handles on us, never the same 20 twice", got == [("unclear", (), False), ("program", (0, 1), True)], got)
+
+    got = ask(quiet(TwoMonitors(random.Random(1), split)), 40)
+    check("handles from the first 40 that go away cannot hide a second monitor", got == ("unclear", (), False), got)
+    got = ask(quiet(Flush(random.Random(1), [])))
+    check("a monitor that lets go during the last look is not blamed", got == ("unclear", (), False), got)
+    got = ask(quiet(Own(random.Random(1), [(1.0, F, 0)])))
+    check("a monitor's own children cannot hide the handles on the parent", got == ("unclear", (), False), got)
+    pc = quiet(s.FakePC(random.Random(1), [(1.0, F, 0)]))
+    pc.parent_handles = lambda: 5 if pc.held else None
+    got = ask(pc)
+    check("Windows hid the count before the first test: no name", got == ("unclear", (), False), got)
+    got = ask(quiet(Boundary(random.Random(1), [(1.0, 14, 0.5)])))
+    check("own children crossing the age cutoff during a look are counted consistently", got == ("program", (0,), False), got)
+    def reading(at, claims, count, rest, fresh):
+        return dict(at=at, claims=[dict(zip((101, 102, 103), claims))], least=[count], most=[count],
+                    all=[count], there=count, rest=[[rest], [rest]], running=6, spare={}, off=0, new=fresh, fresh=[fresh])
+
+    calm = reading(0, (323, 328, 286), 121, 360, 15)
+    before = reading(13, (353, 349, 331), 121, 460, 0)
+    after = reading(34, (434, 436, 403), 201, 622, 80)
+    group = [(136, 103, "c"), (134, 101, "a"), (124, 102, "b")]
+    got = z._again(calm, before, after, 0, "process", [group], False)
+    check("three share a leak: the remaining two gained 168, which fits neither 80 nor 242", got == [], got)
+
     got = ask(Drift(random.Random(1)))
     check("an innocent program that opens six handles every time is not blamed with two real ones", "INNOCENT" not in got[1], got)
     got = [ask(Flock(random.Random(i), [(1.0, F, 0)], i / 5.0)) for i in range(100)]
@@ -348,6 +554,8 @@ def main():
     check("three strays that are held another way do not push the real holder off the list", not got[0] and "p50.exe [50]" in got[2] and "p60" not in got[2], got)
     got = pile(200, 77, {50: 100, 60: 100, 4: 200}, [4, 50, 60])
     check("Windows' own System process has enough handles by luck: that is no proof, and not a clean bill", got[1] == 1 and "proves nothing" in got[2], got)
+    got = pile(1200, 4, {4: 3000}, [4, 50])
+    check("System started them: no hoarder and no instruction to close it", got[:2] == ([], 1) and "close or restart" not in got[2].lower(), got)
     got = alarm(["LEAKING", "healthy"], True)
     check("the alarm: the second six are let go, the first six are not. It does not call that healthy", got[:2] == (1, True), got)
     got = alarm(["unsure", "healthy"], True, some=2)
@@ -379,6 +587,8 @@ def main():
     check("the alarm: only the second look shows whose pile it is. It says so", got[:2] == (1, True) and "p50.exe" in "".join(got[2]), got)
     got = alarm(["healthy"], False, old, ([{"pid": 50, "name": "p50.exe", "count": 1200, "how": "process", "rivals": ["p60.exe [60]"]}], 0))
     check("the alarm: another program could be keeping them just as well. It says maybe, and tells which", "maybe" in "".join(got[2]) and "p60.exe" in "".join(got[2]) and "most likely" not in "".join(got[2]), got)
+    got = alarm(["healthy"], False, old, ([{"pid": 4, "name": "System", "count": 1200, "rivals": []}], 0))
+    check("the alarm reports the pile without telling anyone to close System", got[:2] == (1, True) and "Close or restart" not in got[3][0] and "A restart" in got[3][0], got)
     loose = [{"pid": 9000 + 4 * i, "parent": 1, "held_by": "loose", "born": 5} for i in range(1200)]
     got = alarm(["healthy"], False, loose)
     check("the alarm: 1,200 are kept and none of them has a handle. It says so", got[:2] == (1, True), got)
@@ -438,7 +648,7 @@ def main():
     check("six that Windows will not talk about were not thrown away", "0 thrown away, 6 not known" in said.getvalue() and "6 thrown away  ->  healthy" in said.getvalue(), said.getvalue())
     said, z._held, z.fingerprint, finger = io.StringIO(), lambda kids: ([], len(kids)), lambda *a, **k: None, z.fingerprint
     z.leak_test = lambda n=6, wait=3.0, keep=None: ("LEAKING" if keep is not None else "healthy", [(1, 2)] * 6 if keep is not None else [], [(1, 1)] * 6, "")
-    z.diagnose = lambda keep=None, earlier=(), again=True: {"kind": "program", "holders": [(60, os.getpid(), "python.exe")], "kids": [(2, 1)] * 60}
+    z.diagnose = lambda keep=None, earlier=(), again=True, parent_start=-1: {"kind": "program", "holders": [(60, os.getpid(), "python.exe")], "kids": [(2, 1)] * 60}
     z.time = type("Clock", (), {"sleep": staticmethod(lambda n: None), "time": staticmethod(lambda: 1e9)})
     with contextlib.redirect_stdout(said):
         got = z.cmd_selftest()
@@ -456,6 +666,38 @@ def main():
         some = [{"held_by": "program"}] * 50
         got += (z.say_pile(some, [], 50, [], 950), z.say_pile(some, [], 50, [], 100))
     check("the doctor: the same is a pile, and 40 of those are normal", got == (1, 0, 1, 0) and said.getvalue().count("Healthy") == 2 and "1200 dead" in said.getvalue(), (got, said.getvalue()))
+    def doctor(kind, dead=(), off=0, hs=(), clears=False, named=True):
+        word = "LEAKING" if kind in ("none", "slow") else kind
+        reads([word], [30 if word == "LEAKING" else 0])
+        z.diagnose = lambda earlier=(), parent_start=-1: {"kind": kind, "started": 60, "held": 60, "left": 0, "few": False, "why": "",
+                                         "how": "process", "holders": [(0, 55, "slow.exe")] if kind == "slow" and named else [], "shared": False}
+        first = (dead, range(off), {}, 0)
+        snapshots = iter([first, ([], [], {}, 0) if clears else first])
+        z.dead_pile = lambda: next(snapshots)
+        z.piles = lambda rows: (hs, 0 if hs else sum(d["held_by"] != "loose" for d in rows), [])
+        said = io.StringIO()
+        with patch.object(z.time, "sleep"), contextlib.redirect_stdout(said):
+            code = z.cmd_doctor(type("Args", (), {"n": 30, "wait": 3, "json": True, "quick": True}))
+        return code, json.loads(said.getvalue().split("JSON ")[1]), said.getvalue()
+
+    mixed = old[:99] + loose[:99]
+    for dead, off in (([], 999), (mixed, 0), (old[:90], 90)):
+        code, data, text = doctor("healthy", dead, off)
+        check("doctor counts the whole pile of %d" % (len(dead) + off), code == 1 and data["kind"] == "unclear" and data["how"] == "pile" and "Healthy." not in text, text)
+    got = doctor("healthy", mixed, clears=True)
+    check("a mixed pile that clears on the second look is healthy", got[0] == 0 and got[1]["pile"] == 0, got)
+    hs = [{"pid": 50, "name": "p50.exe", "count": 1200, "how": "process", "rivals": []}]
+    code, data, text = doctor("slow", old, hs=hs)
+    check("JSON separates the hoarder from the slow program", code == 1 and data["kind"] == "hoarder" and data["culprits"] == data["hoarders"] == hs and data["slow_holders"][0]["pid"] == 55, data)
+    code, data, text = doctor("slow", mixed)
+    check("a slow program and an unexplained pile", code == 1 and data["kind"] == "unclear" and not data["culprits"] and data["how"] == "pile", data)
+    slow, plain = doctor("slow", mixed, named=False)[1], doctor("healthy", mixed)[1]
+    check("an unnamed slow result beside a pile has its own empty list", slow.get("slow_holders") == [] and
+          "slow_holders" not in plain and slow["kind"] == plain["kind"] == "unclear", (slow, plain))
+    got = [doctor(kind) for kind in ("unsure", "none")]
+    check("no answer on either test gives unsure in JSON", all(code == 2 and data["kind"] == "unsure" for code, data, text in got), got)
+    for n, f in real.items():
+        setattr(z, n, f)
     z.dead_pile, said = lambda: ([], list(range(1200)), {}, 0), io.StringIO()
     with contextlib.redirect_stdout(said):
         got = z.cmd_count(True)
@@ -467,6 +709,122 @@ def main():
     with contextlib.redirect_stdout(io.StringIO()):
         z.cmd_driver(known=True, info=info)
     check("the driver list: using the routine of the trace makes nobody the top suspect, unless it gets involved when programs start", info["top"] == ["guilty.sys"] and "disk.sys" not in info["suspects"], info)
+    files = {"word.sys": b"prefixZLk4\0ZLk4suffix\0id_ZLk4\0ZLk41", "exact.sys": b"noZLk4\0\xffZLk4\x80",
+             "code.sys": b"\x41\xb8ZLk4H\x8b\xcb", "stack.sys": b"\xc7\x44\x24AZLk4H\x8d"}
+    z.scan_modules = real["scan_modules"]
+    z.fingerprint = lambda *a, **k: ({b"ZLk4": 1}, 300, 300)
+    with patch.object(z, "kernel_modules", return_value=files), patch.object(z, "open", lambda p, mode: io.BytesIO(files[p]), create=True), \
+            patch.object(os.path, "getmtime", return_value=1e9), contextlib.redirect_stdout(io.StringIO()):
+        z.cmd_driver(known=True, info=info)
+    check("a tag counts when it stands alone or sits in code, and not inside a word", sorted(info["top"]) == ["code.sys", "exact.sys", "stack.sys"], info)
+    me = os.getpid()
+    def self_check(names):
+        fake = {"kind": "program", "holders": [(60, p, "p.exe") for p in names], "kids": [], "shared": False}
+        with patch.object(z, "diagnose", return_value=fake), patch.object(z, "fingerprint", return_value=None), \
+                patch.object(z, "_held", return_value=([], 0)), patch.object(z.time, "sleep"), \
+                patch.object(z, "leak_test", side_effect=[("LEAKING", [(1, 2)] * 6, [], ""), ("healthy", [], [], "")]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            return z.cmd_selftest()
+    got = [self_check(ids) for ids in ([me], [me, me + 1])]
+    check("selftest must identify itself, not just put itself on a list", got == [0, 1], got)
+
+    import bugs
+    par = type("Parent", (), {"stdout": io.StringIO("9000\n"), "stdin": io.StringIO()})
+    with patch.object(bugs.subprocess, "Popen", return_value=par), patch.object(bugs.k32, "OpenProcess", return_value=None), \
+            patch.object(bugs, "KEPT", []), patch.object(bugs, "armed") as armed:
+        try:
+            bugs.innocent_parent(1)
+        except OSError:
+            pass
+        check("a failed handle cannot arm innocent-parent", not armed.called and not bugs.KEPT, bugs.KEPT)
+
+    with patch.object(bugs.k32, "OpenProcess", return_value=77), patch.object(bugs.k32, "CloseHandle") as close, \
+            patch.object(bugs.k32, "GetExitCodeProcess", return_value=1), patch.object(bugs.time, "monotonic", side_effect=[0, 0, 2]), \
+            patch.object(bugs, "NextThread", side_effect=[0x8000001A, 0x8000001A, 1]) as more:
+        bugs.side_threads(9000)
+    check("watch-side moves on when a command stays at 259", more.call_count == 1 and close.call_args[0] == (77,), more.call_count)
+
+    import prove
+    with patch.object(prove.subprocess, "Popen") as start, patch.object(prove, "first_line", return_value="ARMED 50"), \
+            patch.object(prove.time, "sleep"):
+        bug = start.return_value
+        start.side_effect = [bug, OSError("second start failed")]
+        try:
+            prove.plant("split-proc")
+        except OSError:
+            pass
+        check("a failed second start leaves no watcher behind", bug.kill.called and bug.wait.called, bug.mock_calls)
+
+    def reply(*args, **kw):
+        raw = "\u0141.exe\nJSON {}\n".encode("utf-8")
+        return type("Reply", (), {"stdout": raw.decode(kw.get("encoding", "cp1252")), "stderr": ""})
+    with patch.object(prove.subprocess, "run", reply), patch.dict(prove.LAST):
+        try:
+            got = prove.ask_tool("doctor", "--json") == {} and "\u0141.exe" in prove.LAST["said"]
+        except UnicodeDecodeError:
+            got = False
+        check("the runner reads UTF-8 program names on a Western Windows PC", got, got)
+
+    j = dict(test="LEAKING", kind="program", how="process", culprits=[{"pid": 50}])
+    got = [prove.score("watch-proc", [50], dict(j, held=k, n=n))[2] for k, n in ((6, 6), (24, 30))]
+    check("six gone and 24 held is a miss", got == [True, False], got)
+    csv = ("planted,correct,named_ids,guilty_ids,kind,answer,test,held,n,seconds\n"
+           "none,0,,,unsure,unsure,LEAKING,6,6,1\nnone,1,,,none,none,healthy,0,30,1\n")
+    said = io.StringIO()
+    with patch.object(prove, "open", side_effect=[io.StringIO(csv), OSError(), io.StringIO()], create=True), contextlib.redirect_stdout(said):
+        prove.report_blind("")
+    check("six starts plus 30 count as 36", "36 test programs were started and 6 stayed" in said.getvalue(), said.getvalue())
+    for cond, how in (("one-each", "both"), ("split-proc", "process"), ("split-thread", "thread")):
+        j = dict(test="LEAKING", kind="program", how=how, culprits=[{"pid": 50}, {"pid": 60}])
+        got = [prove.score(cond, [50, 60], dict(j, shared=b))[2] for b in (False, True)]
+        check("only shared counts for " + cond, got == [False, True], got)
+    j = dict(test="LEAKING", kind="unclear", how="pile", culprits=[], slow_holders=[{"pid": 207}])
+    got = prove.score("slow-watch", [50], j)
+    check("a slow name beside a pile still counts in the record", got[1:] == ([207], False), got)
+    j = dict(test="LEAKING", kind="slow", how="process", culprits=[])
+    got = [prove.score("slow-watch", [50], dict(j, **change))[2] for change in (
+        {}, dict(culprits=[{"pid": 50}]), dict(culprits=[{"pid": 50}] * 2), dict(culprits=[{"pid": 207}]),
+        dict(test="healthy"), dict(how="thread"), dict(kind="unclear", how="pile", slow_holders=[]))]
+    check("slow still needs LEAKING then slow/process and no wrong name", got == [True, True] + [False] * 5, got)
+    got = prove.score("none", [], dict(test="healthy", kind="none", how="process", culprits=[]))
+    check("a contradictory how is a miss", not got[2], got)
+    check("System is expected for a driver handle even if the first test missed", prove.guilty("driver-handle", []) == [4], prove.guilty("driver-handle", []))
+    with patch.object(prove, "service", return_value="STOPPED"), patch.object(prove, "ask_tool", return_value={"test": "healthy"}) as tool:
+        prove.eliminate(["zleak1.sys"])
+    check("driver trials use the recommended 40 programs", tool.call_args[0] == ("check", "-n", "40", "--json"), tool.call_args)
+    plan = prove.blind_plan(type("Args", (), {"seed": 1, "n": 9, "drivers": 12}))
+    first = min(plan.index(c) for c in prove.DRIVER_CONDS)
+    check("all slow trials precede all drivers and none are lost", "slow-watch" not in plan[first:] and
+          collections.Counter(plan) == collections.Counter(prove.CONDS * 9 + prove.DRIVER_CONDS * 12), plan)
+    with patch.object(prove, "service", side_effect=["RUNNING", "STOPPED", "RUNNING"]):
+        try:
+            got = prove.decoys_up()
+        except RuntimeError:
+            got = "stopped"
+    check("a missing look-alike stops the driver trial", got == "stopped", got)
+    with patch.object(prove, "service", side_effect=["STOPPED", "STOPPED", "STOPPED"]), \
+            patch.object(prove, "ask_tool", side_effect=[{"test": "unsure"}, {"test": "healthy"}]) as tool:
+        try:
+            got = prove.eliminate(["zleak1.sys", "zdecoy1.sys"])
+        except RuntimeError:
+            got = "stopped"
+    check("a failed restart cannot make the next driver look guilty", got == "stopped" and tool.call_count == 1, got)
+    csv = ("run,planted,noise,kind,how,suspects,marked_top,found,steps\n"
+           "1,driver-ref,0,unsure,,,,,0\n2,driver-ref,0,driver,reference,zleak1.sys,,zleak1.sys,1\n")
+    said = io.StringIO()
+    with patch.object(prove, "open", side_effect=[io.StringIO(csv), OSError(), io.StringIO()], create=True), contextlib.redirect_stdout(said):
+        prove.report_name("")
+    row = next(line.split() for line in said.getvalue().splitlines() if line.startswith("driver-ref "))
+    check("an empty driver result earns no mark and no guess", row[1:4] == ["2", "1", "1"] and "1 time in 0" not in said.getvalue(), row)
+
+    csv = ("share_set,check,held,of,test,complete\n"
+           "0.3,1,0,6,unsure,\n0.5,1,2,6,unsure,0\n0.7,1,2,6,unsure,1\n")
+    said = io.StringIO()
+    with patch.object(prove, "open", side_effect=[io.StringIO(csv), io.StringIO()], create=True), contextlib.redirect_stdout(said):
+        prove.report_dose("")
+    text = said.getvalue()
+    check("a refused count is never a healthy dose or a complete sample", text.count("No fit.") == 2 and
+          "healthy seen 1" not in text and "share set to 0.7: 1 tests, measured" in text, text)
     print("%s" % ("ALL OK" if not failed else "%d ARE BACK" % len(failed)))
     return bool(failed)
 

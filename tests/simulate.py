@@ -196,12 +196,15 @@ class FakePC:
             out.update({p: int((self.strange[p - 10 ** 6][0] + z.EPOCH) * 1e7) for p in new})
         return out
 
+    def parent_handles(self):
+        return 0                                        # no handles on the running test script in this model
+
     def parents(self):
         return {10 ** 6 + k: x[5] for k, x in enumerate(self.strange) if x[0] <= self.now < x[1]}
 
     def plug(self):
         """From now on the tool talks to this PC."""
-        z.parents = self.parents
+        z.parents, z.parent_handles = self.parents, self.parent_handles
         z._spawn, z._held, z.claims_by_owner, z.live, z.kept_threads = self.spawn, self.still, self.claims, self.programs, self.threads
         z.thread_objects, z.live_threads = self.all_threads, lambda: range(9000)
         z.time = type("Clock", (), {"time": staticmethod(lambda: self.now), "sleep": staticmethod(self.sleep)})
@@ -211,9 +214,10 @@ def one(rng, holders, guilty, what="programs"):
     """One made up PC. Returns (what the answer was worth, did the name of an innocent program come up)."""
     pc = FakePC(rng, holders, what)
     pc.plug()
+    parent_start = z.parent_handles()
     first = pc.spawn(6)                                 # the 3 second test comes first, just as in real life
     pc.sleep(3)
-    r = z.diagnose(earlier=first)
+    r = z.diagnose(earlier=first, parent_start=parent_start)
     named, kept = {p for _, p, _ in r["holders"]}, {i for u in pc.held.values() for i, t in u if t == FOREVER}
     want = {pc.guilty[i] for i in guilty if i in kept}  # one that keeps 1 in 20 may have kept none this time
     blamed = bool(named - (set(pc.guilty) if r["kind"] == "slow" else want))        # who let go of them all is innocent, too

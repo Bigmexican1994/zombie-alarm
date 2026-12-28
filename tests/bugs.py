@@ -125,7 +125,10 @@ def innocent_parent(n):
     par = subprocess.Popen([sys.executable, os.path.abspath(__file__), "_parent", str(n)], stdin=subprocess.PIPE,
                            stdout=subprocess.PIPE, text=True, creationflags=NO_WINDOW)
     for _ in range(n):
-        KEPT.append(k32.OpenProcess(0x1000, False, int(par.stdout.readline())))
+        h = k32.OpenProcess(0x1000, False, int(par.stdout.readline()))
+        if not h:
+            raise ctypes.WinError(ctypes.get_last_error())
+        KEPT.append(h)
         par.stdin.write("got it\n")
         par.stdin.flush()
     KEPT.append(par)
@@ -159,7 +162,8 @@ def side_threads(pid):
     if not hp:
         return
     code, last, first, h = wintypes.DWORD(259), None, None, wintypes.HANDLE(0)
-    while True:
+    end = time.monotonic() + 1.0                # another Python can start a long command, or one that exits with 259
+    while time.monotonic() < end:
         st = NextThread(hp, last, 0x0800, 0, 0, ctypes.byref(h))
         if st == 0:
             if first is None:

@@ -163,6 +163,8 @@ def first_line(bug, seconds=60):
 
 def guilty(cond, ids):
     """The planted programs that have to be named."""
+    if cond == "driver-handle":
+        return [4]                                      # a correct System id is no innocent name even on a missed trial
     return ids[1:] if cond in ("slow-beside", "late-beside", "flock-beside") else ids
 
 
@@ -176,15 +178,18 @@ def plant(cond, arg=None):
         return [SERVICE[cond]], []
     todo = PAIRS.get(cond) or [(cond, arg or ARGS.get(cond, "1.0"))]
     bugs, ids = [], []
-    for mode, a in todo:
-        bug = subprocess.Popen([sys.executable, BUGS, mode, a], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                               text=True, creationflags=NO_WINDOW)
-        bugs.append(bug)
-        line = first_line(bug)
-        if not line.startswith("ARMED"):
-            unplant(bugs)
-            raise RuntimeError("the planted bug did not arm: %r" % line)
-        ids.append(int(line.split()[1]))
+    try:
+        for mode, a in todo:
+            bug = subprocess.Popen([sys.executable, BUGS, mode, a], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                   text=True, creationflags=NO_WINDOW)
+            bugs.append(bug)
+            line = first_line(bug)
+            if not line.startswith("ARMED"):
+                raise RuntimeError("the planted bug did not arm: %r" % line)
+            ids.append(int(line.split()[1]))
+    except BaseException:                       # a failed second start or Ctrl+C must not leave the first watcher running
+        unplant(bugs)
+        raise
     return bugs, ids
 
 
@@ -204,11 +209,12 @@ def score(cond, ids, j):
     programs named. No more, no less. Where nobody can be proven guilty, nobody may be named, and the
     real holder has to be on the list of possible ones that the tool shows."""
     named = [c["pid"] for c in j["culprits"]]
-    got = (j["kind"], j["how"] if j["kind"] != "none" else "")
+    named += [c["pid"] for c in j.get("slow_holders", [])]
+    got = j["kind"], j["how"]
     if cond == "driver-handle":
         who = named == [4]                          # a driver's handles sit in the System process
     elif cond == "slow-watch":
-        who = set(named) <= set(ids)                # nothing is wrong, so nobody has to be named
+        who = not named or named == ids             # naming the slow one is optional
     elif cond == "innocent-parent":
         who = not named and ids[0] in [m["pid"] for m in j.get("maybe", [])[:8]]        # 8 is what it shows on screen
     elif cond == "none":
@@ -217,15 +223,21 @@ def score(cond, ids, j):
         who = not named                             # nobody may be named
     else:
         who = sorted(named) == sorted(guilty(cond, ids))
+    # Six gone followed by 24 held is not a hit for a bug meant to grab every one.
     word = j["test"] == ("healthy" if cond in NOT_A_LEAK else "LEAKING")
-    return got, named, word and got == EXPECT[cond] and who
+    if "n" in j:
+        word = word and (j["held"], j["n"]) == ((0, 30) if cond in NOT_A_LEAK else (6, 6))
+    shared = cond in ("split-proc", "split-thread", "one-each")
+    # "One of these" is not "both". No trial plants a slow watcher alongside an old pile.
+    return got, named, word and got == EXPECT[cond] and who and j.get("shared", False) == shared and "slow_holders" not in j
 
 
 LAST = {"said": ""}       # everything the tool printed the last time it was asked
 
 
 def ask_tool(*args):
-    r = subprocess.run([sys.executable, TOOL] + list(args), capture_output=True, text=True, timeout=300, creationflags=NO_WINDOW)
+    r = subprocess.run([sys.executable, TOOL] + list(args), capture_output=True, encoding="utf-8", errors="replace",
+                       timeout=300, creationflags=NO_WINDOW)
     LAST["said"] = r.stdout + r.stderr
     for line in reversed(r.stdout.splitlines()):
         if line.startswith("JSON "):
@@ -235,7 +247,10 @@ def ask_tool(*args):
 
 def decoys_up():
     """Load the innocent look-alike drivers (test VM only). Returns the ones that are running."""
-    return [d for d in DECOYS if service(d, "start") == "RUNNING"]
+    for d in DECOYS:
+        if service(d, "start") != "RUNNING":
+            raise RuntimeError("the look-alike driver %s did not start" % d)
+    return list(DECOYS)
 
 
 def where(out, extra=""):
@@ -291,9 +306,10 @@ def eliminate(order):
         svc = f[:-4]
         if svc not in ours or service(svc, "stop") != "STOPPED":
             continue
-        if ask_tool("check", "--json")["test"] == "healthy":
+        if ask_tool("check", "-n", "40", "--json")["test"] == "healthy":
             return f, step
-        service(svc, "start")
+        if service(svc, "start") != "RUNNING":
+            raise RuntimeError("the test driver %s did not restart" % svc)
     return "", len(order)
 
 
@@ -355,7 +371,8 @@ def report_name(out):
         mine = SERVICE[c] + ".sys"
         ok = sum(1 for r in rs if r["found"] == mine)
         # the TOP SUSPECT mark is right when it lands only where the fingerprint really points
-        marks = sum(1 for r in rs if set(r["marked_top"].split()) <= MAY_BE_TOP[c] and (not MAY_BE_TOP[c] or mine in r["marked_top"].split()))
+        marks = sum(1 for r in rs if (r["kind"], r["how"]) == EXPECT[c] and r["suspects"].split()
+                    and set(r["marked_top"].split()) <= MAY_BE_TOP[c] and (not MAY_BE_TOP[c] or mine in r["marked_top"].split()))
         first = sum(1 for r in rs if r["found"] == mine and r["steps"] == "1")
         steps = [int(r["steps"]) for r in rs]
         tot_ok += ok
@@ -379,8 +396,11 @@ def report_name(out):
             len(loud), min(int(r["noise"]) for r in loud), max(int(r["noise"]) for r in loud)))
         say("   quiet runs: found it %d of %d | noisy runs: found it %d of %d" % (good(quiet), len(quiet), good(loud), len(loud)))
     sus = sorted({len(r["suspects"].split()) for r in rows})
-    say("Suspects listed per run: %s. A blind guess among them would be right on the first try 1 time in %s." % (
-        ", ".join(map(str, sus)), sus[0] if len(sus) == 1 else "%d to %d" % (sus[0], sus[-1])))
+    if any(SERVICE[r["planted"]] + ".sys" not in r["suspects"].split() for r in rows):
+        say("Some lists lacked the planted driver. A guess from those lists could never be right.")
+    else:
+        say("Suspects listed per run: %s. A blind guess among them would be right on the first try 1 time in %s." % (
+            ", ".join(map(str, sus)), sus[0] if len(sus) == 1 else "%d to %d" % (sus[0], sus[-1])))
     wrong = [r for r in rows if r["found"] != SERVICE[r["planted"]] + ".sys"]
     say("Runs that ended on the wrong driver or on none: %d." % len(wrong))
     for r in wrong[:10]:
@@ -390,6 +410,22 @@ def report_name(out):
     print("\n" + text)
 
 
+def blind_plan(a):
+    rng = random.Random(a.seed)
+    plan = CONDS * a.n
+    rng.shuffle(plan)
+    if a.drivers:
+        # Start on a fresh restart. A driver leaves a pile that changes the overall verdict
+        # whenever new programs go away, including slow-watch. Keep its LEAKING first test.
+        clean = NOT_A_LEAK | {"slow-watch"}
+        rest = [c for c in plan if c not in clean]
+        first, last = [c for c in plan if c in clean] + rest[::2], DRIVER_CONDS * a.drivers + rest[1::2]
+        rng.shuffle(first)
+        rng.shuffle(last)
+        plan = first + last
+    return plan
+
+
 def cmd_blind(a):
     os.makedirs(a.out, exist_ok=True)
     if a.drivers:
@@ -397,22 +433,11 @@ def cmd_blind(a):
         where(a.out, "INNOCENT LOOK-ALIKE DRIVERS LOADED THE WHOLE TIME: %s" % (", ".join(up) or "none"))
     else:
         where(a.out)
-    rng = random.Random(a.seed)
-    plan = CONDS * a.n
-    rng.shuffle(plan)
-    if a.drivers:
-        # A broken driver leaves a pile behind that only a restart takes away. After that, "nothing planted" is
-        # no longer true. So the runs where new programs do vanish come first, shuffled with half of the
-        # others, and the drivers come after them, shuffled with the other half. Start on a fresh restart.
-        rest = [c for c in plan if c not in NOT_A_LEAK]
-        first, last = [c for c in plan if c in NOT_A_LEAK] + rest[::2], DRIVER_CONDS * a.drivers + rest[1::2]
-        rng.shuffle(first)
-        rng.shuffle(last)
-        plan = first + last
+    plan = blind_plan(a)
     path = os.path.join(a.out, "blind.csv")
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["trial", "time", "planted", "bug_ids", "guilty_ids", "bystander_id", "test", "held", "kind", "how", "named_ids", "maybe", "answer", "correct", "seconds"])
+        w.writerow(["trial", "time", "planted", "bug_ids", "guilty_ids", "bystander_id", "test", "held", "kind", "how", "named_ids", "maybe", "answer", "correct", "seconds", "shared", "n"])
         for i, cond in enumerate(plan, 1):
             why = guard(a.avoid_quarter)
             if why:
@@ -433,7 +458,7 @@ def cmd_blind(a):
             got, named, correct = score(cond, ids, j)
             answer = ANSWER.get(got, "%s/%s" % got)
             w.writerow([i, time.strftime("%H:%M:%S"), cond, " ".join(map(str, ids)), " ".join(map(str, guilty(cond, ids))), by_ids[0] if by else 0, j["test"], j["held"], j["kind"], j["how"],
-                        " ".join(map(str, named)), " ".join(str(m["pid"]) for m in j.get("maybe", [])[:8]), answer, int(correct), "%.1f" % (time.time() - t0)])
+                        " ".join(map(str, named)), " ".join(str(m["pid"]) for m in j.get("maybe", [])[:8]), answer, int(correct), "%.1f" % (time.time() - t0), int(j.get("shared", False)), j["n"]])
             f.flush()
             if not correct:
                 with open(os.path.join(a.out, "blind-wrong-said.txt"), "a", encoding="utf-8") as g:
@@ -449,7 +474,7 @@ def cmd_dose(a):
     path = os.path.join(a.out, "dose.csv")
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["share_set", "check", "held", "of", "test"])
+        w.writerow(["share_set", "check", "held", "of", "test", "complete"])
         for share in a.shares:
             why = guard(False)
             if why:
@@ -466,7 +491,8 @@ def cmd_dose(a):
             try:
                 for i in range(a.m):
                     j = ask_tool("check", "--json")
-                    w.writerow([share, i + 1, j["held"], j["n"], j["test"]])
+                    complete = j["test"] != "unsure" or "some stayed and some went" in LAST["said"]
+                    w.writerow([share, i + 1, j["held"], j["n"], j["test"], int(complete)])
                     f.flush()
             finally:
                 unplant(bug)
@@ -536,14 +562,18 @@ def report_blind(out):
     say("Chance of guessing %d or more right out of %d: %s" % (right, N, ("%.1e" % p_luck) if p_luck > 0 else "less than 1e-300"))
     healthy = [r for r in rows if r["planted"] == "none"]
     import zombie_alarm as z
-    kids = z.MANY * len(healthy)                            # the doctor starts that many before it says healthy
+    # Older files have no n. Only a healthy quick test guarantees all 30 in those files.
+    sizes = [int(r["n"]) if r.get("n") else z.MANY if r["test"] == "healthy" else 0 for r in healthy]
+    kids = sum(sizes)
     held = sum(int(r["held"]) for r in healthy)
-    if kids:
+    if 0 in sizes or any(r["test"] == "unsure" for r in healthy):
+        say("FALSE ALARMS. Incomplete counts. No per-program bound.")
+    elif kids:
         q = upper_bound(held, kids)
         say("")
         say("FALSE ALARMS. With nothing planted, %d test programs were started and %d stayed held after 3 seconds." % (kids, held))
-        say("So on a healthy PC the chance that one closed test program is still held by then is at most %.3f%% (95%% confidence)." % (100 * q))
-        say("One that is still held opens no box. It makes the alarm look closer, and only what is kept for good counts then.")
+        say("Assuming independent starts, the upper bound per program is %.3f%% (95%% confidence)." % (100 * q))
+        say("These tests do not measure how often an alarm box opens.")
     secs = [float(r["seconds"]) for r in rows]
     say("")
     say("Trial time: middle %.1f s, longest %.1f s." % (sorted(secs)[len(secs) // 2], max(secs)))
@@ -567,6 +597,10 @@ def report_dose(out):
         rs = [r for r in rows if r["share_set"] == share]
         m = len(rs)
         hs = [int(r["held"]) for r in rs]
+        if any(r.get("complete") == "0" or r["of"] != "6" or not 0 <= h <= 6 or
+               r["test"] != ("healthy" if not h else "LEAKING" if h == 6 else "unsure") for r, h in zip(rs, hs)):
+            say("share set to %s: incomplete or inconsistent counts. No fit." % share)
+            continue
         p = sum(hs) / (6.0 * m)
         obs = [hs.count(i) for i in range(7)]
         exp = [m * binom_pmf(i, 6, p) for i in range(7)]
