@@ -166,6 +166,7 @@ It will not rip the dead programs away, and nothing can do that safely for a dri
 - A leak that strikes only now and then, say one second out of every four, can get past the test, because all test programs start within a few seconds. What it leaves behind still shows: `count` tells how many there are, and from about 100 kept ones on the doctor reports the pile.
 - If a driver keeps everything and a program holds a few of them as well (up to 1 in 10), only the driver is named.
 - More than 1,000 programs that all close within a few seconds, on a PC where something is slow to let go, can set off the alarm's box about a pile. Run `count` a minute later.
+- `doctor` looks at an old pile only once. A program that takes some seconds to let go of the programs it started, and starts a hundred or more in that time, is called a hoarder then. Run `count` a few times: a number that does not climb is no leak.
 - If Windows itself started the programs of an old pile, it can list System [4] as the likely holder. You cannot close that one. Restart the PC.
 - With `--json`, `test` is what the quick test saw first and `kind` is the final answer. `slow` and `none` mean no leak, even with a program listed.
 - Windows' own System process has thousands of handles to programs on a healthy PC. So for an old pile it always could be the holder, and that proves nothing. The tool says so.
