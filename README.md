@@ -141,6 +141,21 @@ A desktop with a Ryzen 9 7950X and every monitor on a separate NVIDIA card. The 
 
 Somebody else ran into the same driver and traced it with a kernel debugger, all the way to the missing line of code: [windows-zombie-process-leak](https://github.com/yzx-deepseek/windows-zombie-process-leak). They report that AMD's Adrenalin 26.10.1 fixes it, so **if you have Radeon graphics, update first**. That has not been tried on the PC above.
 
+### Living with it since
+
+The same PC, counted from Windows' own event log and from a script that notes once a minute whether a game is running.
+
+| | 22.7 days before | 2.5 days after |
+|---|---|---|
+| Dead programs still on the books | 17,273 after 73 minutes | **49 after 13 hours** |
+| Restarts by hand, from the Start menu | 41, or 1.8 a day | **2, or 0.8 a day** |
+| Longest stretch without a restart | 26.4 hours | **31.1 hours** |
+| Game sessions with a restart by hand in the half hour before | 26 of 50 | 1 of 2 |
+
+On the third day it was on for 3 hours, ran a 90 minute game, and then stayed on for another 8 hours, with no restart anywhere in between. In the owner's words: "this is the smoothest its ever ran".
+
+What this does not prove: it is one PC and only 2.5 days, and some memory hungry background programs were trimmed in the same week. The 8 of 8 that became 0 of 8 is the proof. This table is only what it was like to use.
+
 ## How it names a driver without a debugger
 
 <details>
