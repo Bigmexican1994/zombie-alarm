@@ -4,4 +4,4 @@ The tool reads and never writes, except for its own log and state in `%LOCALAPPD
 
 `tests/driver/` holds test drivers that are broken on purpose. They are source code only, they are never installed by anything in this repo, and they belong in a throwaway virtual machine.
 
-Found a way to make it do harm? Please use [private reporting](https://github.com/Bigmexican1994/zombie-alarm/security/advisories/new) instead of a public issue.
+Found a way to make it do harm? Please use [private reporting](https://github.com/chrispybytes/zombie-alarm/security/advisories/new) instead of a public issue.

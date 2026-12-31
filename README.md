@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bigmexican1994/zombie-alarm/actions/workflows/tests.yml"><img src="https://github.com/Bigmexican1994/zombie-alarm/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
+  <a href="https://github.com/chrispybytes/zombie-alarm/actions/workflows/tests.yml"><img src="https://github.com/chrispybytes/zombie-alarm/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
 </p>
 
 **Does your Windows PC get slower the longer it stays on, and a restart fixes it for a while?** There is one cause that Task Manager never shows you: Windows has stopped throwing closed programs away.
@@ -20,7 +20,7 @@ Think of a coat check. Every program that closes hands in its coat. As long as s
 You need 64 bit Windows and [Python](https://www.python.org/downloads/) 3.8 or newer.
 
 ```
-git clone https://github.com/Bigmexican1994/zombie-alarm
+git clone https://github.com/chrispybytes/zombie-alarm
 cd zombie-alarm
 python zombie_alarm.py
 ```
@@ -222,8 +222,8 @@ It does not remove the dead programs, and nothing can do that safely for a drive
 
 ## Help out
 
-Did it find a leak on your PC? [Tell me which program or driver](https://github.com/Bigmexican1994/zombie-alarm/issues/new/choose), and the next person can search for it. Did it get something wrong? That is worth even more. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Did it find a leak on your PC? [Tell me which program or driver](https://github.com/chrispybytes/zombie-alarm/issues/new/choose), and the next person can search for it. Did it get something wrong? That is worth even more. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-Copyright (c) 2026 [Bigmexican1994](https://github.com/Bigmexican1994). MIT: use it, change it, share it, and keep that copyright line with it. See [LICENSE](LICENSE). Built with Claude Code.
+Copyright (c) 2026 [chrispybytes](https://github.com/chrispybytes). MIT: use it, change it, share it, and keep that copyright line with it. See [LICENSE](LICENSE). Built with Claude Code.
